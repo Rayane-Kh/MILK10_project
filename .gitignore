@@ -1,0 +1,24 @@
+# data and heavy files stay out of Git (use the shared drive)
+data/
+checkpoints/
+features/*.npz
+*.pt
+*.pth
+*.ckpt
+*.joblib
+# python / notebooks
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+# latex
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.synctex.gz
+# os / editor
+.DS_Store
+.vscode/
+.idea/
