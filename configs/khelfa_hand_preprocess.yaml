@@ -1,0 +1,13 @@
+# Step 1 - preprocessing parameters (Khelfa, classical baseline)
+seed: 42
+resize: 256          # square resize
+crop: 224            # center crop
+hair:
+  kernel_size: 9     # black-hat kernel (pixels, on the 224 crop)
+  threshold: 10
+  dilate: 3
+  inpaint_radius: 1
+color_constancy:
+  p: 6               # Shades of Gray Minkowski norm
+paths:
+  cache_root: data/cache/hand
