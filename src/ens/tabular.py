@@ -56,7 +56,8 @@ def _modality(image_type):
 def _monet_columns(frame):
     found = {}
     for key in MONET_KEYS:
-        matches = [c for c in frame.columns if c.lower().endswith(key)]
+        # Real names can carry a suffix, e.g. MONET_skin_markings_pen_ink_purple_pen.
+        matches = [c for c in frame.columns if c.lower().startswith(f"monet_{key}")]
         if len(matches) != 1:
             raise ValueError(f"MONET score '{key}': expected 1 column, found {matches}")
         found[key] = matches[0]

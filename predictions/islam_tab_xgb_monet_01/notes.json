@@ -1,0 +1,35 @@
+{
+  "features": [
+    "tab_monet"
+  ],
+  "params": {
+    "learning_rate": 0.05,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "reg_lambda": 1.0,
+    "max_depth": 5,
+    "min_child_weight": 1
+  },
+  "n_trees_final": 309,
+  "fold_best_iterations": [
+    258,
+    341,
+    332,
+    321,
+    295
+  ],
+  "cv": {
+    "auc": {
+      "mean": 0.8214261278026538,
+      "std": 0.024415169861590903
+    },
+    "ap": {
+      "mean": 0.3167489185969654,
+      "std": 0.014830991240551341
+    },
+    "macro_f1": {
+      "mean": 0.30269801234105903,
+      "std": 0.03335924601533895
+    }
+  }
+}
