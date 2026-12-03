@@ -1,0 +1,171 @@
+{
+  "exp_id": "khelfa_hand_rf_01",
+  "features": "hand_all_both",
+  "model": "rf",
+  "select_metric": "argmax_macro_f1",
+  "best_params": {
+    "max_depth": 20,
+    "min_samples_leaf": 3
+  },
+  "best_pca": null,
+  "n_grid": 4,
+  "cv": {
+    "argmax_macro_f1": {
+      "mean": 0.215051705235446,
+      "std": 0.011602292551977896
+    },
+    "auc": {
+      "mean": 0.823589872997142,
+      "std": 0.028855863649731882
+    },
+    "average_precision": {
+      "mean": 0.3282633673709209,
+      "std": 0.023430568690814044
+    },
+    "balanced_accuracy": {
+      "mean": 0.2193119172089812,
+      "std": 0.00897940555522277
+    }
+  },
+  "per_fold": [
+    {
+      "fold": 0,
+      "argmax_macro_f1": 0.22074532959892412,
+      "auc": 0.8521514104495999,
+      "average_precision": 0.3156134488673201,
+      "balanced_accuracy": 0.22206182136534042
+    },
+    {
+      "fold": 1,
+      "argmax_macro_f1": 0.22978207815755694,
+      "auc": 0.8644168515599119,
+      "average_precision": 0.36148522959645374,
+      "balanced_accuracy": 0.23286295740817853
+    },
+    {
+      "fold": 2,
+      "argmax_macro_f1": 0.22062761805446163,
+      "auc": 0.8072769075089657,
+      "average_precision": 0.34987191157962355,
+      "balanced_accuracy": 0.2218441513047968
+    },
+    {
+      "fold": 3,
+      "argmax_macro_f1": 0.19682794644436602,
+      "auc": 0.7987957805822629,
+      "average_precision": 0.31506993333563443,
+      "balanced_accuracy": 0.20614036843159694
+    },
+    {
+      "fold": 4,
+      "argmax_macro_f1": 0.2072755539219214,
+      "auc": 0.7953084148849695,
+      "average_precision": 0.29927631347557243,
+      "balanced_accuracy": 0.2136502875349933
+    }
+  ],
+  "grid": [
+    {
+      "params": {
+        "max_depth": null,
+        "min_samples_leaf": 1
+      },
+      "pca": null,
+      "cv": {
+        "argmax_macro_f1": {
+          "mean": 0.172152931516275,
+          "std": 0.006406833559259324
+        },
+        "auc": {
+          "mean": 0.8113072737217838,
+          "std": 0.03964079517002672
+        },
+        "average_precision": {
+          "mean": 0.3229976599967476,
+          "std": 0.02571407066218281
+        },
+        "balanced_accuracy": {
+          "mean": 0.18103020841652878,
+          "std": 0.004706841516710453
+        }
+      }
+    },
+    {
+      "params": {
+        "max_depth": null,
+        "min_samples_leaf": 3
+      },
+      "pca": null,
+      "cv": {
+        "argmax_macro_f1": {
+          "mean": 0.21340480184497662,
+          "std": 0.013376922407858512
+        },
+        "auc": {
+          "mean": 0.828503759984408,
+          "std": 0.034146814804265575
+        },
+        "average_precision": {
+          "mean": 0.33470415541664067,
+          "std": 0.030471829493424574
+        },
+        "balanced_accuracy": {
+          "mean": 0.21580828367996902,
+          "std": 0.008445905498070077
+        }
+      }
+    },
+    {
+      "params": {
+        "max_depth": 20,
+        "min_samples_leaf": 1
+      },
+      "pca": null,
+      "cv": {
+        "argmax_macro_f1": {
+          "mean": 0.17751713266150773,
+          "std": 0.006463127252634507
+        },
+        "auc": {
+          "mean": 0.8171722160884128,
+          "std": 0.03622600495230837
+        },
+        "average_precision": {
+          "mean": 0.3256935570695111,
+          "std": 0.02573405046222726
+        },
+        "balanced_accuracy": {
+          "mean": 0.1854808092082812,
+          "std": 0.005114844788656583
+        }
+      }
+    },
+    {
+      "params": {
+        "max_depth": 20,
+        "min_samples_leaf": 3
+      },
+      "pca": null,
+      "cv": {
+        "argmax_macro_f1": {
+          "mean": 0.215051705235446,
+          "std": 0.011602292551977896
+        },
+        "auc": {
+          "mean": 0.823589872997142,
+          "std": 0.028855863649731882
+        },
+        "average_precision": {
+          "mean": 0.3282633673709209,
+          "std": 0.023430568690814044
+        },
+        "balanced_accuracy": {
+          "mean": 0.2193119172089812,
+          "std": 0.00897940555522277
+        }
+      }
+    }
+  ],
+  "seconds": 168.9,
+  "seed": 42
+}

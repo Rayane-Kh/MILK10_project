@@ -1,0 +1,10 @@
+exp_id: khelfa_hand_svm_01
+features: hand_all_both
+model: svm
+seed: 42
+select_metric: argmax_macro_f1
+pca: 0.95            # variance kept, fitted inside the training folds (speeds up SVM)
+fixed: {}
+grid:
+  C: [1.0, 10.0]
+  gamma: [scale, 0.01]

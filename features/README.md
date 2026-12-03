@@ -1,3 +1,18 @@
 # Feature files (not in Git: shared drive)
 | file | shape | size | md5 | owner | date |
 |------|-------|------|-----|-------|------|
+saved features\hand_color_clin.npz  shape=(5240, 90)
+saved features\hand_color_derm.npz  shape=(5240, 90)
+saved features\hand_color_both.npz  shape=(5240, 180)
+saved features\hand_texture_clin.npz  shape=(5240, 350)
+saved features\hand_texture_derm.npz  shape=(5240, 350)
+saved features\hand_texture_both.npz  shape=(5240, 700)
+saved features\hand_all_clin.npz  shape=(5240, 440)
+saved features\hand_all_derm.npz  shape=(5240, 440)
+saved features\hand_all_both.npz  shape=(5240, 880)
+saved features\hand_shape_clin.npz  shape=(5240, 6)
+saved features\hand_shape_derm.npz  shape=(5240, 6)
+saved features\hand_shape_both.npz  shape=(5240, 12)
+saved features\hand_allshape_clin.npz  shape=(5240, 446)
+saved features\hand_allshape_derm.npz  shape=(5240, 446)
+saved features\hand_allshape_both.npz  shape=(5240, 892)

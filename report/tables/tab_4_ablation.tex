@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+\centering
+\caption{Ablation comparison across feature and model configurations.}
+\label{tab:4_ablation}
+\begin{tabular}{llccc}
+\hline
+Configuration & Setting & Macro-F1 & Mean AUC & Mean AP \\
+\hline
+khelfa\_hand\_knn\_01 & PCA=0.95 & 0.202 & 0.641 & 0.216 \\
+khelfa\_hand\_logreg\_01 & No PCA & 0.288 & 0.789 & 0.296 \\
+khelfa\_hand\_rf\_01 & No PCA & 0.215 & 0.824 & 0.328 \\
+khelfa\_hand\_svm\_01 & PCA=0.95 & 0.238 & 0.817 & 0.305 \\
+\hline
+\end{tabular}
+\end{table}

@@ -22,3 +22,9 @@ report/*.synctex.gz
 .DS_Store
 .vscode/
 .idea/
+# temporary local helpers (until official versions are merged)
+src/eval/score.py
+src/data/check_contract.py
+src/common/metrics.pysrc/eval/score.py
+src/data/check_contract.py
+src/common/metrics.py
