@@ -5,24 +5,25 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# Adjust these imports to match your actual function names in src/common/
+# Verify these 3 function names match src/common/metrics.py in MILK10_project
 from src.common.metrics import (
-    compute_macro_auc,
-    compute_macro_ap,
     compute_argmax_macro_f1,
+    compute_macro_ap,
+    compute_macro_auc,
 )
 
 CLASSES = [
-    "MEL", "NV", "BCC", "AKIEC", "BKL", "DF",
-    "VASC", "SCC", "BEN_OTH", "MAL_OTH", "INF"
-]  # Replace with your exact 11 class column names from the contract
+    "AKIEC", "BCC", "BEN_OTH", "BKL", "DF",
+    "INF", "MAL_OTH", "MEL", "NV", "SCCKA", "VASC"
+]
 
 
 def load_ground_truth_and_folds(split_path: Path) -> pd.DataFrame:
-    """Load lesion_id, fold, and ground-truth labels (either one-hot or integer target)."""
+    """Load trainval lesion_ids, fold assignments, and string labels."""
     df = pd.read_csv(split_path)
-    # Keep only trainval rows (exclude the locked 15% test split)
-    if "split" in df.columns:
+    if "set" in df.columns:
+        df = df[df["set"] == "trainval"].copy()
+    elif "split" in df.columns:
         df = df[df["split"] == "trainval"].copy()
     return df
 
@@ -30,7 +31,7 @@ def load_ground_truth_and_folds(split_path: Path) -> pd.DataFrame:
 def score_experiment(
     exp_id: str,
     preds_dir: Path = Path("predictions"),
-    split_path: Path = Path("data/split_v1.csv"),
+    split_path: Path = Path("splits/split_v1.csv"),
     results_dir: Path = Path("results"),
 ) -> dict:
     oof_path = preds_dir / exp_id / "oof.csv"
@@ -40,38 +41,47 @@ def score_experiment(
     oof_df = pd.read_csv(oof_path)
     gt_df = load_ground_truth_and_folds(split_path)
 
-    # Strict alignment & leakage check
+    # 1. Strict ID & leakage assertions
+    assert "lesion_id" in oof_df.columns, f"'lesion_id' column missing in {oof_path}"
+    assert len(oof_df) == len(oof_df["lesion_id"].unique()), f"Duplicate lesion_ids in {oof_path}"
     assert set(oof_df["lesion_id"]) == set(gt_df["lesion_id"]), (
         f"lesion_id mismatch between {oof_path} and {split_path}"
     )
-    merged = gt_df.merge(oof_df, on="lesion_id", suffixes=("_true", "_pred"))
 
+    # 2. Probability sanity checks
+    missing_cols = [c for c in CLASSES if c not in oof_df.columns]
+    assert not missing_cols, f"Missing class columns in {oof_path}: {missing_cols}"
+    pred_vals = oof_df[CLASSES].to_numpy(dtype=np.float64)
+    assert not np.isnan(pred_vals).any(), f"NaN values found in {oof_path}"
+    assert np.all((pred_vals >= 0.0) & (pred_vals <= 1.0)), f"Probabilities out of [0, 1] in {oof_path}"
+
+    # 3. Merge & compute per-fold metrics
+    merged = gt_df.merge(oof_df, on="lesion_id", suffixes=("_true", "_pred"))
+    class_to_idx = {c: i for i, c in enumerate(CLASSES)}
     folds = sorted(merged["fold"].unique())
     fold_metrics = []
 
     for fold in folds:
         sub = merged[merged["fold"] == fold]
-
-        # Extract y_pred: shape (N_fold, 11)
         pred_cols = [f"{c}_pred" if f"{c}_pred" in sub.columns else c for c in CLASSES]
         y_pred = sub[pred_cols].to_numpy(dtype=np.float64)
 
-        # Extract y_true: adjust depending on whether split_v1.csv stores one-hot cols or class index/name
-        if all(f"{c}_true" in sub.columns for c in CLASSES):
+        if "label" in sub.columns:
+            unknown = set(sub["label"]) - set(CLASSES)
+            assert not unknown, f"Unknown labels in split file: {unknown}"
+            indices = sub["label"].map(class_to_idx).to_numpy(dtype=np.int64)
+            y_true = np.eye(len(CLASSES), dtype=np.int64)[indices]
+        elif all(f"{c}_true" in sub.columns for c in CLASSES):
             y_true = sub[[f"{c}_true" for c in CLASSES]].to_numpy(dtype=np.int64)
         else:
-            # Example if ground truth is stored as integer column 'target' (0..10)
-            y_true = np.eye(len(CLASSES), dtype=np.int64)[sub["target"].to_numpy()]
-
-        auc = float(compute_macro_auc(y_true, y_pred))
-        ap = float(compute_macro_ap(y_true, y_pred))
-        f1 = float(compute_argmax_macro_f1(y_true, y_pred))
+            raise ValueError("Could not find 'label' or one-hot class columns in split file")
 
         fold_metrics.append({
             "fold": int(fold),
-            "mean_auc": auc,
-            "mean_ap": ap,
-            "argmax_macro_f1": f1,
+            "n_samples": int(len(sub)),
+            "mean_auc": float(compute_macro_auc(y_true, y_pred)),
+            "mean_ap": float(compute_macro_ap(y_true, y_pred)),
+            "argmax_macro_f1": float(compute_argmax_macro_f1(y_true, y_pred)),
         })
 
     aucs = [m["mean_auc"] for m in fold_metrics]
@@ -91,13 +101,12 @@ def score_experiment(
         "folds": fold_metrics,
     }
 
-    # 1. Write results/<exp_id>.json
+    # 4. Write results/<exp_id>.json
     results_dir.mkdir(parents=True, exist_ok=True)
-    json_path = results_dir / f"{exp_id}.json"
-    with open(json_path, "w", encoding="utf-8") as f:
+    with open(results_dir / f"{exp_id}.json", "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2)
 
-    # 2. Upsert row into results/summary.csv
+    # 5. Upsert results/summary.csv
     summary_path = results_dir / "summary.csv"
     summary_row = {
         "exp_id": exp_id,
@@ -123,9 +132,9 @@ def score_experiment(
 
 def main():
     parser = argparse.ArgumentParser(description="Score an experiment's OOF predictions.")
-    parser.add_argument("exp_id", type=str, help="Experiment ID (folder name under predictions/)")
+    parser.add_argument("exp_id", type=str, help="Experiment folder name inside predictions/")
     parser.add_argument("--preds-dir", type=Path, default=Path("predictions"))
-    parser.add_argument("--split-path", type=Path, default=Path("data/split_v1.csv"))
+    parser.add_argument("--split-path", type=Path, default=Path("splits/split_v1.csv"))
     parser.add_argument("--results-dir", type=Path, default=Path("results"))
     args = parser.parse_args()
 
