@@ -1,0 +1,7 @@
+# Linear probe on frozen MAGEN-O-MAKE skin embeddings (clin), same protocol as Raid's probes.
+exp_id: islam_omake_lp_clin_01
+model: lr
+seed: 42
+embeddings: [emb_omake_clin]
+tabular: []
+C_grid: [0.0001, 0.0003, 0.001, 0.003]

@@ -13,6 +13,7 @@ Procedure (task sheet, section 3):
 from __future__ import annotations
 
 import argparse
+import itertools
 
 import numpy as np
 from scipy.optimize import minimize_scalar
@@ -107,6 +108,42 @@ def fit_temperature(y, prob):
     return float(result.x)
 
 
+# ------------------------------ per-class decision bias ------------------------------
+
+def tune_bias(prob, y, rounds=3, values=np.linspace(-2, 3, 26)):
+    """Per-class offsets on the logit of each probability that maximize argmax macro-F1 on (prob, y).
+
+    Coordinate ascent: one class at a time, on a fixed grid. Helps rare classes win the argmax.
+    """
+    from sklearn.metrics import f1_score
+    logp = _logit(prob)
+    labels = list(range(len(CLASSES)))
+    score = lambda b: f1_score(y, (logp + b).argmax(1), average="macro", labels=labels, zero_division=0)
+    bias = np.zeros(len(CLASSES))
+    best = score(bias)
+    for _ in range(rounds):
+        for c in labels:
+            for v in values:
+                trial = bias.copy()
+                trial[c] = v
+                s = score(trial)
+                if s > best + 1e-9:
+                    best, bias = s, trial
+    return bias
+
+
+def _logit(prob):
+    p = np.clip(prob, EPS, 1.0 - EPS)
+    return np.log(p) - np.log1p(-p)
+
+
+def apply_bias(prob, bias):
+    """Per-class logit shift: sigmoid(logit(p_c) + b_c). Monotone per class (AUC/AP unchanged),
+    values stay in (0, 1) at their usual scale, the argmax decision moves toward boosted classes.
+    Rows no longer sum exactly to 1 (allowed by the contract)."""
+    return 1.0 / (1.0 + np.exp(-(_logit(prob) + bias)))
+
+
 # ------------------------------ main ------------------------------
 
 def run(config_path, repo_root="."):
@@ -129,12 +166,24 @@ def run(config_path, repo_root="."):
     print(f"  meta-learner input: {X_tv.shape[1]} columns ({len(base_ids)} models x {len(CLASSES)} classes)")
 
     # Meta OOF: same 5 folds. The meta-learner never sees the row it predicts.
-    meta_oof = np.zeros((len(y), len(CLASSES)))
-    for k in range(5):
-        train, valid = folds != k, folds == k
-        assert not (set(trainval.lesion_id[train]) & set(trainval.lesion_id[valid]))
-        model = make_meta(cfg).fit(X_tv[train], y[train])
-        meta_oof[valid] = predict_full(model, X_tv[valid])
+    # Optional grid (C, class_weight) chosen by mean CV AUC, like every other model.
+    grid = cfg.get("grid") or {}
+    candidates = [dict(zip(grid, v)) for v in itertools.product(*grid.values())] if grid else [{}]
+    best = None
+    for overrides in candidates:
+        run_cfg = {**cfg, **overrides}
+        meta_oof = np.zeros((len(y), len(CLASSES)))
+        for k in range(5):
+            train, valid = folds != k, folds == k
+            assert not (set(trainval.lesion_id[train]) & set(trainval.lesion_id[valid]))
+            model = make_meta(run_cfg).fit(X_tv[train], y[train])
+            meta_oof[valid] = predict_full(model, X_tv[valid])
+        auc = cv_scores(y, meta_oof, folds)["auc"][0]
+        if len(candidates) > 1:
+            print(f"  meta {overrides}  cv auc={auc:.4f}")
+        if best is None or auc > best[0]:
+            best = (auc, run_cfg, meta_oof)
+    _, cfg, meta_oof = best
 
     # Test: meta-learner fitted on ALL OOF rows, applied to the base models' test predictions.
     meta_test = predict_full(make_meta(cfg).fit(X_tv, y), X_te)
@@ -146,6 +195,24 @@ def run(config_path, repo_root="."):
         calib.update(temperature=T, nll_after=nll(y, meta_oof), ece_after=ece(y, meta_oof))
     print("  calibration (OOF): " + "  ".join(f"{k}={v:.4f}" for k, v in calib.items()))
 
+    bias_notes = None
+    if cfg.get("class_bias"):
+        # Nested: offsets for fold k are learned on the OTHER folds' OOF rows only.
+        before = cv_scores(y, meta_oof, folds)["macro_f1"][0]
+        biased_oof = np.zeros_like(meta_oof)
+        fold_bias = []
+        for k in range(5):
+            b = tune_bias(meta_oof[folds != k], y[folds != k])
+            biased_oof[folds == k] = apply_bias(meta_oof[folds == k], b)
+            fold_bias.append(b.round(2).tolist())
+        final_bias = tune_bias(meta_oof, y)  # test: learned on all OOF rows, never on test
+        meta_oof, meta_test = biased_oof, apply_bias(meta_test, final_bias)
+        after = cv_scores(y, meta_oof, folds)["macro_f1"][0]
+        bias_notes = {"macro_f1_before": before, "macro_f1_after": after,
+                      "fold_offsets": fold_bias, "test_offsets": dict(zip(CLASSES, final_bias.round(2).tolist()))}
+        print(f"  class bias (nested): macro-F1 {before:.4f} -> {after:.4f}  "
+              f"test offsets {bias_notes['test_offsets']}")
+
     scores = cv_scores(y, meta_oof, folds)
     print(f"  {'STACK ' + cfg['exp_id']:32s} {format_scores(scores)}")
 
@@ -155,6 +222,7 @@ def run(config_path, repo_root="."):
         "meta_learner": f"StandardScaler + multinomial LogisticRegression(C={cfg.get('C', 1.0)}, "
                         f"class_weight={cfg.get('class_weight')})",
         "calibration": calib,
+        "class_bias": bias_notes,
         "cv": {k: {"mean": m, "std": s} for k, (m, s) in scores.items()},
         "base_cv": {b: {k: {"mean": m, "std": s} for k, (m, s) in sc.items()}
                     for b, sc in base_scores.items()},

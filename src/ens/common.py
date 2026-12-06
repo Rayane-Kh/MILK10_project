@@ -38,7 +38,8 @@ def save_feature(repo_root, name, lesion_ids, X, meta, columns):
 
 def load_feature(repo_root, name):
     path = Path(repo_root) / "features" / f"{name}.npz"
-    data = np.load(path, allow_pickle=False)
+    # allow_pickle: some team files store lesion_id as an object array (trusted team files only)
+    data = np.load(path, allow_pickle=True)
     return pd.Series(data["lesion_id"]).astype(str).to_numpy(), data["X"].astype(np.float32)
 
 
@@ -97,6 +98,33 @@ def read_predictions(repo_root, exp_id, which):
     if frame.lesion_id.duplicated().any():
         raise ValueError(f"{path}: duplicate lesion_id")
     return frame
+
+
+# ---------- generic 5-fold OOF + test runner ----------
+
+def oof_and_test(fit_predict, X_tv, y, folds, X_te):
+    """fit_predict(X_train, y_train, [X_a, X_b, ...]) -> list of (n, 11) probabilities.
+
+    Everything fitted on data (scaler, PCA, model) must happen inside fit_predict, so it
+    only ever sees the training rows it is given. Returns (oof, test, per_fold_info).
+    """
+    oof = np.zeros((len(y), len(CLASSES)))
+    infos = []
+    for k in sorted(np.unique(folds)):
+        train, valid = folds != k, folds == k
+        (prob,), info = fit_predict(X_tv[train], y[train], [X_tv[valid]])
+        oof[valid] = prob
+        infos.append(info)
+    (test_prob,), info = fit_predict(X_tv, y, [X_te])  # test: refit on ALL trainval
+    infos.append(info)
+    return oof, test_prob, infos
+
+
+def full_proba(model, X):
+    """predict_proba with all 11 columns, even if a class was missing from the fit rows."""
+    prob = np.zeros((len(X), len(CLASSES)))
+    prob[:, np.asarray(model.classes_, dtype=int)] = model.predict_proba(X)
+    return prob
 
 
 # ---------- CV scoring (model selection metrics from the contract) ----------
