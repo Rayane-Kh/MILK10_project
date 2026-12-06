@@ -1,0 +1,4 @@
+# Zero-shot: cosine between the clin image and each class's text description. No labels, no training.
+exp_id: islam_zs_omake_clin_01
+embedding: emb_omake_clin
+definitions: configs/islam_class_definitions.yaml

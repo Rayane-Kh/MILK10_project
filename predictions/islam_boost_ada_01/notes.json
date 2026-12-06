@@ -1,0 +1,68 @@
+{
+  "model": "ada",
+  "params": {
+    "n_estimators": 300,
+    "learning_rate": 0.5,
+    "max_depth": 2
+  },
+  "embeddings": [
+    "emb_dinov2s_clin",
+    "emb_dinov2s_derm"
+  ],
+  "tabular": [
+    "tab_all"
+  ],
+  "pca_components": 32,
+  "cv": {
+    "auc": {
+      "mean": 0.8144534134213698,
+      "std": 0.03606687332015505
+    },
+    "ap": {
+      "mean": 0.31299515072429174,
+      "std": 0.030188843060385166
+    },
+    "macro_f1": {
+      "mean": 0.30173580960410995,
+      "std": 0.013055414598541001
+    }
+  },
+  "fold_info": [
+    {
+      "pca_explained": [
+        0.759,
+        0.738
+      ]
+    },
+    {
+      "pca_explained": [
+        0.759,
+        0.739
+      ]
+    },
+    {
+      "pca_explained": [
+        0.759,
+        0.739
+      ]
+    },
+    {
+      "pca_explained": [
+        0.759,
+        0.739
+      ]
+    },
+    {
+      "pca_explained": [
+        0.759,
+        0.739
+      ]
+    }
+  ],
+  "final_fit_info": {
+    "pca_explained": [
+      0.758,
+      0.738
+    ]
+  }
+}

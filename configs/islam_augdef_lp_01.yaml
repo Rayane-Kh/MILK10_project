@@ -1,0 +1,8 @@
+# Probe on [clin, derm] MAGEN-O-MAKE embeddings + augmented small-class views + definition anchors.
+exp_id: islam_augdef_lp_01
+seed: 42
+embeddings: [emb_omake_clin, emb_omake_derm]
+augment: true                  # features/aug_omake_rare.npz (python -m src.ens.rare_aug extract)
+definition_anchors: 10         # rows per class from configs/islam_class_definitions.yaml (0 = off)
+definitions: configs/islam_class_definitions.yaml
+C: 0.003                       # the C the plain omake both-probe picked in all 5 folds

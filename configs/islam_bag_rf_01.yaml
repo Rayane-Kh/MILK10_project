@@ -1,0 +1,10 @@
+# Bagging: Random Forest with OOB estimate.
+exp_id: islam_bag_rf_01
+model: rf
+seed: 42
+embeddings: [emb_dinov2s_clin, emb_dinov2s_derm]
+tabular: [tab_all]
+pca_components: 32          # per embedding block, PCA fitted inside the training folds
+params:
+  n_estimators: 500
+  min_samples_leaf: 2
