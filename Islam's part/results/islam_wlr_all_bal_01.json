@@ -1,0 +1,199 @@
+{
+ "exp_id": "islam_wlr_all_bal_01",
+ "timestamp": "2026-12-07T17:54:17.048737+00:00",
+ "n_lesions": 4454,
+ "mean_auc_mean": 0.9430499698753444,
+ "mean_auc_std": 0.009968074887504785,
+ "mean_ap_mean": 0.6037683181126707,
+ "mean_ap_std": 0.02909532442673009,
+ "argmax_macro_f1_mean": 0.5396784861427721,
+ "argmax_macro_f1_std": 0.06465914159211841,
+ "folds": [
+  {
+   "fold": 0,
+   "n_samples": 891,
+   "mean_auc": 0.9492303171117559,
+   "mean_ap": 0.5879303639663971,
+   "argmax_macro_f1": 0.5204127711610932
+  },
+  {
+   "fold": 1,
+   "n_samples": 891,
+   "mean_auc": 0.9546566915244399,
+   "mean_ap": 0.6522508741217764,
+   "argmax_macro_f1": 0.6522142202473016
+  },
+  {
+   "fold": 2,
+   "n_samples": 891,
+   "mean_auc": 0.9303391273935468,
+   "mean_ap": 0.5834706594549908,
+   "argmax_macro_f1": 0.49489707264610616
+  },
+  {
+   "fold": 3,
+   "n_samples": 891,
+   "mean_auc": 0.9355074668704524,
+   "mean_ap": 0.5854183499895051,
+   "argmax_macro_f1": 0.5313529098643722
+  },
+  {
+   "fold": 4,
+   "n_samples": 890,
+   "mean_auc": 0.9455162464765267,
+   "mean_ap": 0.609771343030684,
+   "argmax_macro_f1": 0.4995154567949877
+  }
+ ],
+ "owner": "islam",
+ "config": {
+  "exp_id": "islam_wlr_all_bal_01",
+  "seed": 42,
+  "family": "whitened_lr",
+  "blocks": [
+   {
+    "embeddings": [
+     "emb_omake_clin",
+     "emb_omake_derm"
+    ],
+    "gamma": 0.2,
+    "alpha": 0.75
+   },
+   {
+    "embeddings": [
+     "emb_dinov3b_clin",
+     "emb_dinov3b_derm"
+    ],
+    "gamma": 0.25,
+    "alpha": 0.75
+   },
+   {
+    "embeddings": [
+     "emb_dinov2s_clin",
+     "emb_dinov2s_derm"
+    ],
+    "gamma": 0.3,
+    "alpha": 0.75
+   }
+  ],
+  "tabular": [
+   "tab_all"
+  ],
+  "tab_scale": 0.5,
+  "C": 0.5,
+  "rho": 1.0,
+  "restore_prior": true
+ },
+ "notes": {
+  "config": {
+   "exp_id": "islam_wlr_all_bal_01",
+   "seed": 42,
+   "family": "whitened_lr",
+   "blocks": [
+    {
+     "embeddings": [
+      "emb_omake_clin",
+      "emb_omake_derm"
+     ],
+     "gamma": 0.2,
+     "alpha": 0.75
+    },
+    {
+     "embeddings": [
+      "emb_dinov3b_clin",
+      "emb_dinov3b_derm"
+     ],
+     "gamma": 0.25,
+     "alpha": 0.75
+    },
+    {
+     "embeddings": [
+      "emb_dinov2s_clin",
+      "emb_dinov2s_derm"
+     ],
+     "gamma": 0.3,
+     "alpha": 0.75
+    }
+   ],
+   "tabular": [
+    "tab_all"
+   ],
+   "tab_scale": 0.5,
+   "C": 0.5,
+   "rho": 1.0,
+   "restore_prior": true
+  },
+  "family": "whitened_lr",
+  "rho": 1.0,
+  "C": 0.5,
+  "calibration": {
+   "fold_cal": [
+    {
+     "scale": 1.4314,
+     "prior_weight": 0.5561
+    },
+    {
+     "scale": 1.426,
+     "prior_weight": 0.5303
+    },
+    {
+     "scale": 1.4252,
+     "prior_weight": 0.5528
+    },
+    {
+     "scale": 1.4126,
+     "prior_weight": 0.5486
+    },
+    {
+     "scale": 1.4356,
+     "prior_weight": 0.5459
+    }
+   ],
+   "test_cal": {
+    "scale": 1.4261,
+    "prior_weight": 0.5468
+   }
+  },
+  "cv": {
+   "auc": {
+    "mean": 0.9430498268741354,
+    "std": 0.009966536936512858
+   },
+   "ap": {
+    "mean": 0.6037685070219141,
+    "std": 0.029095209073525103
+   },
+   "macro_f1": {
+    "mean": 0.5396784861427721,
+    "std": 0.06465914159211841
+   }
+  },
+  "per_class_auc": {
+   "AKIEC": 0.9313031606328657,
+   "BCC": 0.9580569150998255,
+   "BEN_OTH": 0.9177073836344836,
+   "BKL": 0.8753161084072907,
+   "DF": 0.9696196660482376,
+   "INF": 0.9608912921469583,
+   "MAL_OTH": 0.8602114260008997,
+   "MEL": 0.9532732637973618,
+   "NV": 0.9679501048772028,
+   "SCCKA": 0.9573596725159986,
+   "VASC": 0.9945797462618939
+  },
+  "per_class_ap": {
+   "AKIEC": 0.5302869902202558,
+   "BCC": 0.9440702046935504,
+   "BEN_OTH": 0.3246926156931357,
+   "BKL": 0.5834002705406656,
+   "DF": 0.629911824129353,
+   "INF": 0.248617247923823,
+   "MAL_OTH": 0.027615555198849513,
+   "MEL": 0.7116995110011711,
+   "NV": 0.8628680705584035,
+   "SCCKA": 0.7602643890483235,
+   "VASC": 0.8147928776717404
+  },
+  "leakage_checks": "passed: all whiteners, scalers, augmentations, and calibrators fitted inside training folds only"
+ }
+}

@@ -1,0 +1,16 @@
+# Group decomposition for rare classes, groups written from the OFFICIAL MILK10k class definitions
+# (challenge.isic-archive.com/landing/milk10k): e.g. MAL_OTH = "other malignant proliferations",
+# BEN_OTH = "other benign proliferations" -> both are "other proliferations".
+exp_id: islam_attr_manual_01
+seed: 42
+embeddings: [emb_omake_clin, emb_omake_derm]
+tabular: [tab_all]
+taxonomy:
+  malignant: [AKIEC, BCC, MEL, SCCKA, MAL_OTH]     # carcinoma (incl. intraepidermal) or melanoma or other malignant
+  other_proliferation: [BEN_OTH, MAL_OTH]          # the two "other ... proliferations" classes
+  melanocytic: [MEL, NV]
+  keratinocytic: [AKIEC, BCC, BKL, SCCKA]
+include_leaves: true      # plus one one-vs-rest detector per class
+n_pca: 64
+C: 0.01
+rare_below: 50            # classes with fewer training lesions are marked in the report

@@ -1,0 +1,75 @@
+{
+  "model": "xgb",
+  "params": {
+    "learning_rate": 0.05,
+    "max_depth": 4,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8
+  },
+  "embeddings": [
+    "emb_dinov2s_clin",
+    "emb_dinov2s_derm"
+  ],
+  "tabular": [
+    "tab_all"
+  ],
+  "pca_components": 32,
+  "cv": {
+    "auc": {
+      "mean": 0.8869130758459998,
+      "std": 0.01646651556477846
+    },
+    "ap": {
+      "mean": 0.4515597209491752,
+      "std": 0.02408000048527213
+    },
+    "macro_f1": {
+      "mean": 0.4067071725313124,
+      "std": 0.03626556818980564
+    }
+  },
+  "fold_info": [
+    {
+      "pca_explained": [
+        0.759,
+        0.738
+      ],
+      "best_iteration": 334
+    },
+    {
+      "pca_explained": [
+        0.759,
+        0.739
+      ],
+      "best_iteration": 352
+    },
+    {
+      "pca_explained": [
+        0.759,
+        0.739
+      ],
+      "best_iteration": 363
+    },
+    {
+      "pca_explained": [
+        0.759,
+        0.739
+      ],
+      "best_iteration": 402
+    },
+    {
+      "pca_explained": [
+        0.759,
+        0.739
+      ],
+      "best_iteration": 410
+    }
+  ],
+  "final_fit_info": {
+    "pca_explained": [
+      0.758,
+      0.738
+    ],
+    "best_iteration": 601
+  }
+}

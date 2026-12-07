@@ -1,0 +1,11 @@
+# Pillar 1: Whitened hyperspherical vMF-LDA on MAGEN-O-MAKE (clin + derm) + rare trainval views.
+exp_id: islam_vmf_omake_01
+seed: 42
+family: vmf_lda
+embeddings: [emb_omake_clin, emb_omake_derm]
+aug_file: features/aug_omake_rare.npz
+aug_modalities: [clin, derm]
+aug_weight: 0.25
+gamma: 0.25
+alpha: 1.0
+tukey_beta: 1.0

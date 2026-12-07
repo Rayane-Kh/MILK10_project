@@ -1,0 +1,17 @@
+[
+ "age_approx",
+ "age_approx_missing",
+ "skin_tone_class",
+ "skin_tone_class_missing",
+ "sex=female",
+ "sex=male",
+ "sex_missing",
+ "site=foot",
+ "site=genital",
+ "site=hand",
+ "site=head_neck_face",
+ "site=lower_extremity",
+ "site=trunk",
+ "site=upper_extremity",
+ "site_missing"
+]
