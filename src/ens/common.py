@@ -10,7 +10,7 @@ import yaml
 
 from src.common.classes import CLASSES
 from src.common.io import load_split, load_test_ids
-from src.common.metrics import compute_metrics
+from src.common.metrics import evaluate_predictions
 
 CLASS_INDEX = {name: i for i, name in enumerate(CLASSES)}
 
@@ -134,11 +134,11 @@ def cv_scores(y, prob, folds):
     rows = []
     for k in sorted(np.unique(folds)):
         mask = folds == k
-        rep = compute_metrics(y[mask], prob[mask])
+        rep = evaluate_predictions(y[mask], prob[mask])
         rows.append({
-            "auc": rep.macro_mean["auc"],
-            "ap": rep.macro_mean["average_precision"],
-            "macro_f1": rep.argmax_macro_f1,
+            "auc": rep["mean"]["auc"],
+            "ap": rep["mean"]["average_precision"],
+            "macro_f1": rep["argmax_macro_f1"],
         })
     table = pd.DataFrame(rows)
     return {k: (float(table[k].mean()), float(table[k].std())) for k in table.columns}
