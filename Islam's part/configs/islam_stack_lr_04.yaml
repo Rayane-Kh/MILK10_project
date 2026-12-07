@@ -1,0 +1,14 @@
+# Stack ablation: final stack + boosting XGBoost as a 4th base model (CV AUC improves in 5/5 folds).
+exp_id: islam_stack_lr_04
+seed: 42
+base_models:
+  - raid_emb_dinov2s_lp_clin_01
+  - raid_emb_dinov2s_lp_derm_01
+  - islam_tab_xgb_01
+  - islam_boost_xgb_01
+transform: log               # log | prob : input of the meta-learner
+grid:                        # meta-learner settings chosen by mean CV AUC on the same 5 folds
+  C: [0.001, 0.01, 0.1, 1.0]
+  class_weight: [balanced, null]
+temperature_scaling: true    # temperature fitted on the stack's OOF rows only
+class_bias: true             # per-class decision offsets, learned on OOF rows only (nested per fold)

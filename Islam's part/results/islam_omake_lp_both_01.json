@@ -1,0 +1,105 @@
+{
+ "exp_id": "islam_omake_lp_both_01",
+ "timestamp": "2026-12-07T17:54:05.384550+00:00",
+ "n_lesions": 4454,
+ "mean_auc_mean": 0.9133125957144955,
+ "mean_auc_std": 0.028617494756818698,
+ "mean_ap_mean": 0.5738080414261308,
+ "mean_ap_std": 0.03555753387748617,
+ "argmax_macro_f1_mean": 0.5035584217019078,
+ "argmax_macro_f1_std": 0.01813879983825268,
+ "folds": [
+  {
+   "fold": 0,
+   "n_samples": 891,
+   "mean_auc": 0.9120838831537491,
+   "mean_ap": 0.5445828312831044,
+   "argmax_macro_f1": 0.5052423212751495
+  },
+  {
+   "fold": 1,
+   "n_samples": 891,
+   "mean_auc": 0.9477039177032297,
+   "mean_ap": 0.6313496963148945,
+   "argmax_macro_f1": 0.5203535635163709
+  },
+  {
+   "fold": 2,
+   "n_samples": 891,
+   "mean_auc": 0.9313608955802674,
+   "mean_ap": 0.5467307560447932,
+   "argmax_macro_f1": 0.4762008163228526
+  },
+  {
+   "fold": 3,
+   "n_samples": 891,
+   "mean_auc": 0.8726314732790101,
+   "mean_ap": 0.5820837066805553,
+   "argmax_macro_f1": 0.5190271848865993
+  },
+  {
+   "fold": 4,
+   "n_samples": 890,
+   "mean_auc": 0.9027828088562213,
+   "mean_ap": 0.5642932168073066,
+   "argmax_macro_f1": 0.4969682225085664
+  }
+ ],
+ "owner": "islam",
+ "config": {
+  "exp_id": "islam_omake_lp_both_01",
+  "model": "lr",
+  "seed": 42,
+  "embeddings": [
+   "emb_omake_both"
+  ],
+  "tabular": [],
+  "C_grid": [
+   0.0001,
+   0.0003,
+   0.001,
+   0.003
+  ]
+ },
+ "notes": {
+  "model": "lr",
+  "input": [
+   "emb_omake_both"
+  ],
+  "params": {},
+  "cv": {
+   "auc": {
+    "mean": 0.9133127358333162,
+    "std": 0.02861748723840591
+   },
+   "ap": {
+    "mean": 0.5738081352295927,
+    "std": 0.03555743750508249
+   },
+   "macro_f1": {
+    "mean": 0.5035584217019078,
+    "std": 0.01813879983825268
+   }
+  },
+  "fold_info": [
+   {
+    "C": 0.003
+   },
+   {
+    "C": 0.003
+   },
+   {
+    "C": 0.003
+   },
+   {
+    "C": 0.003
+   },
+   {
+    "C": 0.003
+   }
+  ],
+  "final_fit_info": {
+   "C": 0.003
+  }
+ }
+}

@@ -1,0 +1,60 @@
+{
+  "model": "mlp",
+  "input": [
+    "emb_dinov2s_clin",
+    "emb_dinov2s_derm",
+    "tab_all"
+  ],
+  "params": {
+    "hidden": [
+      256
+    ],
+    "dropout": 0.5,
+    "lr": 0.001,
+    "weight_decay": 0.001,
+    "batch_size": 128,
+    "max_epochs": 200,
+    "patience": 15,
+    "inner_val": 0.1
+  },
+  "cv": {
+    "auc": {
+      "mean": 0.884926102011622,
+      "std": 0.01939207357347138
+    },
+    "ap": {
+      "mean": 0.43742170650504314,
+      "std": 0.025009332162541184
+    },
+    "macro_f1": {
+      "mean": 0.3785853292197102,
+      "std": 0.0161476550317363
+    }
+  },
+  "fold_info": [
+    {
+      "epochs": 18,
+      "best_inner_val_loss": 1.3126369714736938
+    },
+    {
+      "epochs": 18,
+      "best_inner_val_loss": 1.3707376718521118
+    },
+    {
+      "epochs": 18,
+      "best_inner_val_loss": 1.2569921016693115
+    },
+    {
+      "epochs": 20,
+      "best_inner_val_loss": 1.3645968437194824
+    },
+    {
+      "epochs": 18,
+      "best_inner_val_loss": 1.3691214323043823
+    }
+  ],
+  "final_fit_info": {
+    "epochs": 21,
+    "best_inner_val_loss": 1.2358989715576172
+  }
+}

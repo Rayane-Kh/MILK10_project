@@ -1,0 +1,20 @@
+# Pillar 1: Multi-encoder multiscale whitened vMF-KDE across MAGEN-O-MAKE + DINOv3 + DINOv2 + tabular.
+exp_id: islam_kde_joint_01
+seed: 42
+family: joint_vmf_kde
+blocks:
+  - embeddings: [emb_omake_clin, emb_omake_derm]
+    gamma: 0.20
+    alpha: 0.75
+    weight: 1.0
+  - embeddings: [emb_dinov3b_clin, emb_dinov3b_derm]
+    gamma: 0.25
+    alpha: 0.75
+    weight: 0.7
+  - embeddings: [emb_dinov2s_clin, emb_dinov2s_derm]
+    gamma: 0.30
+    alpha: 0.75
+    weight: 0.4
+tabular: [tab_all]
+tab_weight: 0.25
+kappas: [12.0, 25.0]

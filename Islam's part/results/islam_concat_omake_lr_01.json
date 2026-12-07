@@ -1,0 +1,110 @@
+{
+ "exp_id": "islam_concat_omake_lr_01",
+ "timestamp": "2026-12-07T17:54:00.845180+00:00",
+ "n_lesions": 4454,
+ "mean_auc_mean": 0.9161167594277767,
+ "mean_auc_std": 0.027988395415157567,
+ "mean_ap_mean": 0.5788283265146238,
+ "mean_ap_std": 0.03856137229744828,
+ "argmax_macro_f1_mean": 0.5084382550933257,
+ "argmax_macro_f1_std": 0.013120446224042792,
+ "folds": [
+  {
+   "fold": 0,
+   "n_samples": 891,
+   "mean_auc": 0.9167009852899823,
+   "mean_ap": 0.5506082421850885,
+   "argmax_macro_f1": 0.4961294059954007
+  },
+  {
+   "fold": 1,
+   "n_samples": 891,
+   "mean_auc": 0.9497636672075477,
+   "mean_ap": 0.6438147959614696,
+   "argmax_macro_f1": 0.5252032436085311
+  },
+  {
+   "fold": 2,
+   "n_samples": 891,
+   "mean_auc": 0.9328757942633075,
+   "mean_ap": 0.553485229416459,
+   "argmax_macro_f1": 0.4959776574342113
+  },
+  {
+   "fold": 3,
+   "n_samples": 891,
+   "mean_auc": 0.8761288925134711,
+   "mean_ap": 0.5836234669324232,
+   "argmax_macro_f1": 0.5183017835815579
+  },
+  {
+   "fold": 4,
+   "n_samples": 890,
+   "mean_auc": 0.9051144578645753,
+   "mean_ap": 0.5626098980776786,
+   "argmax_macro_f1": 0.506579184846928
+  }
+ ],
+ "owner": "islam",
+ "config": {
+  "exp_id": "islam_concat_omake_lr_01",
+  "model": "lr",
+  "seed": 42,
+  "embeddings": [
+   "emb_omake_clin",
+   "emb_omake_derm"
+  ],
+  "tabular": [
+   "tab_all"
+  ],
+  "C_grid": [
+   0.0001,
+   0.0003,
+   0.001,
+   0.003
+  ]
+ },
+ "notes": {
+  "model": "lr",
+  "input": [
+   "emb_omake_clin",
+   "emb_omake_derm",
+   "tab_all"
+  ],
+  "params": {},
+  "cv": {
+   "auc": {
+    "mean": 0.9161216559589784,
+    "std": 0.027979371348529562
+   },
+   "ap": {
+    "mean": 0.5788283493831095,
+    "std": 0.0385613758521273
+   },
+   "macro_f1": {
+    "mean": 0.5084382550933257,
+    "std": 0.013120446224042792
+   }
+  },
+  "fold_info": [
+   {
+    "C": 0.003
+   },
+   {
+    "C": 0.003
+   },
+   {
+    "C": 0.003
+   },
+   {
+    "C": 0.003
+   },
+   {
+    "C": 0.003
+   }
+  ],
+  "final_fit_info": {
+   "C": 0.003
+  }
+ }
+}
