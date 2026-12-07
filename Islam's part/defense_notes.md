@@ -17,10 +17,11 @@ All scores are 5-fold cross-validation on the 4,454 trainval lesions, unless sta
 "There is no clear winner. Stacking has the better AUC. On macro-F1, each one wins with one of the two encoders."
 
 **5. Final model (45 s).**
-"Our weak point was the rare classes, so the final model changes three things.
-First, it adds models made for classes with few examples: they compare a lesion with class centres or with similar training lesions.
-Second, MAL_OTH, with only 8 lesions, gets its own separate detector.
-Third, the final answer is chosen to maximize the expected macro-F1.
+"Our weak point was the rare classes, so the final model changes four things.
+First, it adds models made for classes with few examples: most of them compare a lesion with class centres or with similar training lesions.
+Second, it combines the models more carefully: rare classes mostly use weights shared by all classes.
+Third, MAL_OTH, with only 8 lesions, gets its own separate detector.
+Fourth, the final answer is chosen to maximize the expected macro-F1.
 Macro-F1 goes from 0.548 to 0.582 when each lesion is decided alone, and to 0.612 when a whole batch is decided together."
 
 ## Likely questions
@@ -29,7 +30,7 @@ Macro-F1 goes from 0.548 to 0.582 when each lesion is decided alone, and to 0.61
 It is the same model with two ways of deciding. 0.582 uses rules learned on the training folds, so it works for one patient. 0.612 also looks at the predictions of the whole batch, without labels, so it needs many lesions at once.
 
 **Is the batch version cheating?**
-It never sees a label. But it uses the unlabelled test batch, so we say it openly and report both scores.
+It never sees a label. But it uses the unlabelled test batch, so we say it openly and report both scores. For the internal test we propose the one-lesion version, because the team contract forbids fitting thresholds on test predictions.
 
 **Did you solve MAL_OTH?**
 No. The batch version finds 2 of the 8 lesions, with 17 false alarms. The single-patient version finds none.

@@ -31,7 +31,7 @@ MILK10k project, UMBB Master 2 I2A. Start with `report/section6_islam.pdf`.
 | Stack (OOF + test) | `predictions/islam_stack_lr_01` |
 | Stacking script with leakage checks | `src/ens/stack.py` |
 | Table of all models | `results/all_models_table.csv` |
-| Report section 6 and figure | `report/` |
+| Report section 6 and figure | `report/` (the figure is drawn by `python -m src.ens.make_figure`) |
 
 Also here: `defense_notes.md`, and `isic_submissions/` with the three files sent to ISIC and a fourth that has not been sent.
 

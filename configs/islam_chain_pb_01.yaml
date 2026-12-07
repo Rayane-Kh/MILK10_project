@@ -1,0 +1,39 @@
+# Flagship model: Precision-Matched ConicHPool + Exact Chain-Rule Linear-OR MAL_OTH
+# + Exact Deterministic Shifted-DFT Poisson-Binomial Finite-Sample Bayes Macro-F1 (zero-label batch).
+exp_id: islam_chain_pb_01
+seed: 42
+base_models:
+  - islam_vmf_omake_01
+  - islam_vmf_dinov3_01
+  - islam_vmf_dinov2_01
+  - islam_kde_omake_01
+  - islam_kde_omake_tuk_01
+  - islam_kde_joint_01
+  - islam_wlr_omake_tab_01
+  - islam_wlr_all_bal_01
+  - islam_omake_lp_clin_01
+  - islam_omake_lp_derm_01
+  - islam_dinov3b_lp_clin_01
+  - islam_dinov3b_lp_derm_01
+  - islam_augdef_lp_01
+  - islam_tab_xgb_01
+  - islam_zs_omake_clin_01
+  - islam_zs_omake_derm_01
+lam_delta: 20.0
+eta: 0.5
+chain_rule_class: MAL_OTH
+platt_lam: 2.0
+rare_or_experts:
+  - exp_id: islam_vmf_dinov3_01
+    weight: 0.40
+    transform: log
+  - exp_id: islam_vmf_dinov2_01
+    weight: 0.20
+    transform: log
+  - exp_id: islam_wlr_all_bal_01
+    weight: 0.20
+    transform: log
+  - exp_id: islam_zslse_omake_clin_01
+    weight: 0.20
+    transform: logit
+decision_mode: exact_pb_batch
