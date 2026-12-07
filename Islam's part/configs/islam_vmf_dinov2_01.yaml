@@ -1,8 +1,0 @@
-# Pillar 1: Whitened vMF-LDA on DINOv2 (clin + derm) — complementary rare-class signal.
-exp_id: islam_vmf_dinov2_01
-seed: 42
-family: vmf_lda
-embeddings: [emb_dinov2s_clin, emb_dinov2s_derm]
-gamma: 0.30
-alpha: 1.0
-tukey_beta: 1.0

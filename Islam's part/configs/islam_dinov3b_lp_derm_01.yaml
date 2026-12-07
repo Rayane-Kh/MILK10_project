@@ -1,7 +1,0 @@
-# Linear probe on frozen DINOv3 ViT-B/16 embeddings (derm), same protocol as the MAGEN-O-MAKE probes.
-exp_id: islam_dinov3b_lp_derm_01
-model: lr
-seed: 42
-embeddings: [emb_dinov3b_derm]
-tabular: []
-C_grid: [0.0001, 0.0003, 0.001, 0.003, 0.01]

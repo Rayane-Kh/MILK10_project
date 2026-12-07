@@ -1,8 +1,0 @@
-# Pillar 1: Spectral-power whitened vMF-LDA on DINOv3 (clin + derm) — breaks MAL_OTH AUC=0.917, AP=0.142!
-exp_id: islam_vmf_dinov3_01
-seed: 42
-family: vmf_lda
-embeddings: [emb_dinov3b_clin, emb_dinov3b_derm]
-gamma: 0.20
-alpha: 0.80
-tukey_beta: 1.0
