@@ -25,7 +25,7 @@ from sklearn.metrics import accuracy_score
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.utils.class_weight import compute_sample_weight
 
-from src.common.metrics import compute_metrics
+from src.common.metrics import evaluate_predictions
 from src.common.seed import GLOBAL_SEED, seed_everything
 from src.ens.common import (
     align_features, cv_scores, format_scores, full_proba, load_config, oof_and_test,
@@ -80,9 +80,9 @@ def make_fit_predict(cfg, block_sizes, n_tab):
                 oob_score=True, bootstrap=True, n_jobs=-1, random_state=GLOBAL_SEED,
             ).fit(Z_tr, y_tr)
             oob = np.nan_to_num(model.oob_decision_function_)
-            rep = compute_metrics(y_tr, oob)
-            info.update(oob_accuracy=float(model.oob_score_), oob_auc=rep.macro_mean["auc"],
-                        oob_macro_f1=rep.argmax_macro_f1, oob_error=1.0 - float(model.oob_score_))
+            rep = evaluate_predictions(y_tr, oob)
+            info.update(oob_accuracy=float(model.oob_score_), oob_auc=rep["mean"]["auc"],
+                        oob_macro_f1=rep["argmax_macro_f1"], oob_error=1.0 - float(model.oob_score_))
         elif kind == "ada":
             model = AdaBoostClassifier(
                 estimator=DecisionTreeClassifier(max_depth=p.get("max_depth", 2), random_state=GLOBAL_SEED),
@@ -134,7 +134,7 @@ def run(config_path, repo_root="."):
     if cfg["model"] == "rf":
         # OOB estimate (inside each training fit) vs CV estimate (on the held-out fold).
         cv_acc = [accuracy_score(y[folds == k], oof[folds == k].argmax(1)) for k in range(5)]
-        cv_auc = [compute_metrics(y[folds == k], oof[folds == k]).macro_mean["auc"] for k in range(5)]
+        cv_auc = [evaluate_predictions(y[folds == k], oof[folds == k])["mean"]["auc"] for k in range(5)]
         comparison = {
             "oob_accuracy": [i["oob_accuracy"] for i in infos[:-1]], "cv_accuracy": cv_acc,
             "oob_auc": [i["oob_auc"] for i in infos[:-1]], "cv_auc": cv_auc,
