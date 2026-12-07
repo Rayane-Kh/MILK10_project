@@ -1,0 +1,15 @@
+# Boosting: XGBoost.
+exp_id: islam_boost_xgb_01
+model: xgb
+seed: 42
+embeddings: [emb_dinov2s_clin, emb_dinov2s_derm]
+tabular: [tab_all]
+pca_components: 32          # per embedding block, PCA fitted inside the training folds
+inner_val: 0.1
+early_stopping: 50
+max_estimators: 2000
+params:
+  learning_rate: 0.05
+  max_depth: 4
+  subsample: 0.8
+  colsample_bytree: 0.8

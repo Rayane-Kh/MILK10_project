@@ -1,0 +1,111 @@
+{
+ "exp_id": "islam_tab_xgb_monet_01",
+ "timestamp": "2026-12-07T17:54:14.754276+00:00",
+ "n_lesions": 4454,
+ "mean_auc_mean": 0.821410688514532,
+ "mean_auc_std": 0.024425895324673794,
+ "mean_ap_mean": 0.31674679902643915,
+ "mean_ap_std": 0.014831407226745247,
+ "argmax_macro_f1_mean": 0.30269801234105903,
+ "argmax_macro_f1_std": 0.03335924601533895,
+ "folds": [
+  {
+   "fold": 0,
+   "n_samples": 891,
+   "mean_auc": 0.8080971244127774,
+   "mean_ap": 0.3347832560764035,
+   "argmax_macro_f1": 0.34587886820338526
+  },
+  {
+   "fold": 1,
+   "n_samples": 891,
+   "mean_auc": 0.8631897600701289,
+   "mean_ap": 0.31615266508900247,
+   "argmax_macro_f1": 0.2697477788761012
+  },
+  {
+   "fold": 2,
+   "n_samples": 891,
+   "mean_auc": 0.8098841492103431,
+   "mean_ap": 0.3153984912706227,
+   "argmax_macro_f1": 0.2807762253774917
+  },
+  {
+   "fold": 3,
+   "n_samples": 891,
+   "mean_auc": 0.8032605481812183,
+   "mean_ap": 0.3232409258343601,
+   "argmax_macro_f1": 0.33036269832156556
+  },
+  {
+   "fold": 4,
+   "n_samples": 890,
+   "mean_auc": 0.822621860698193,
+   "mean_ap": 0.2941586568618071,
+   "argmax_macro_f1": 0.28672449092675145
+  }
+ ],
+ "owner": "islam",
+ "config": {
+  "exp_id": "islam_tab_xgb_monet_01",
+  "seed": 42,
+  "features": [
+   "tab_monet"
+  ],
+  "class_weight": "balanced",
+  "inner_val": 0.1,
+  "early_stopping": 50,
+  "max_estimators": 2000,
+  "params": {
+   "learning_rate": 0.05,
+   "subsample": 0.8,
+   "colsample_bytree": 0.8,
+   "reg_lambda": 1.0
+  },
+  "grid": {
+   "max_depth": [
+    3,
+    5
+   ],
+   "min_child_weight": [
+    1,
+    5
+   ]
+  }
+ },
+ "notes": {
+  "features": [
+   "tab_monet"
+  ],
+  "params": {
+   "learning_rate": 0.05,
+   "subsample": 0.8,
+   "colsample_bytree": 0.8,
+   "reg_lambda": 1.0,
+   "max_depth": 5,
+   "min_child_weight": 1
+  },
+  "n_trees_final": 309,
+  "fold_best_iterations": [
+   258,
+   341,
+   332,
+   321,
+   295
+  ],
+  "cv": {
+   "auc": {
+    "mean": 0.8214261278026538,
+    "std": 0.024415169861590903
+   },
+   "ap": {
+    "mean": 0.3167489185969654,
+    "std": 0.014830991240551341
+   },
+   "macro_f1": {
+    "mean": 0.30269801234105903,
+    "std": 0.03335924601533895
+   }
+  }
+ }
+}

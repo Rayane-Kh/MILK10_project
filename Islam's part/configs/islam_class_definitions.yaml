@@ -1,0 +1,22 @@
+# Text descriptions of each class for the skin vision-language model (MAGEN-O-MAKE).
+# Written from the official MILK10k class names/definitions and textbook dermatology,
+# never from training labels or metadata diagnoses. Fixed before any result was seen.
+encoder: hf-hub:Xieji-Li/MAGEN-O-MAKE
+templates:
+  - "This is a skin image of {}."
+  - "a dermoscopic image of {}."
+  - "a clinical photo of {}."
+classes:
+  AKIEC: [actinic keratosis, "Bowen's disease", intraepidermal carcinoma]
+  BCC: [basal cell carcinoma]
+  BEN_OTH: [benign skin proliferation, benign skin tumor, benign adnexal tumor]
+  BKL: [seborrheic keratosis, solar lentigo, lichen planus-like keratosis]
+  DF: [dermatofibroma]
+  INF: [inflammatory skin lesion, dermatitis, infection of the skin]
+  MAL_OTH: [malignant skin proliferation, rare malignant skin tumor, collision tumor, Merkel cell carcinoma,
+            dermatofibrosarcoma protuberans, atypical fibroxanthoma, cutaneous lymphoma, Kaposi sarcoma,
+            angiosarcoma, sebaceous carcinoma, cutaneous metastasis, adnexal carcinoma]
+  MEL: [melanoma]
+  NV: [melanocytic nevus, mole]
+  SCCKA: [squamous cell carcinoma, keratoacanthoma]
+  VASC: [vascular lesion, hemangioma, angioma]

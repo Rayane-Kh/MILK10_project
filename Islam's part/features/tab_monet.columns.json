@@ -1,0 +1,18 @@
+[
+ "clin_monet_ulceration_crust",
+ "clin_monet_hair",
+ "clin_monet_vasculature_vessels",
+ "clin_monet_erythema",
+ "clin_monet_pigmented",
+ "clin_monet_gel_water_drop_fluid",
+ "clin_monet_skin_markings_pen_ink",
+ "clin_monet_missing",
+ "derm_monet_ulceration_crust",
+ "derm_monet_hair",
+ "derm_monet_vasculature_vessels",
+ "derm_monet_erythema",
+ "derm_monet_pigmented",
+ "derm_monet_gel_water_drop_fluid",
+ "derm_monet_skin_markings_pen_ink",
+ "derm_monet_missing"
+]

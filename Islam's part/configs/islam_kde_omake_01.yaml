@@ -1,0 +1,12 @@
+# Pillar 1: Nonparametric whitened vMF-KDE exemplar mixture on MAGEN-O-MAKE + rare trainval views.
+# Preserves multimodal local modes for catch-all classes BEN_OTH, INF, VASC.
+exp_id: islam_kde_omake_01
+seed: 42
+family: vmf_kde
+embeddings: [emb_omake_clin, emb_omake_derm]
+aug_file: features/aug_omake_rare.npz
+aug_modalities: [clin, derm]
+gamma: 0.15
+alpha: 1.0
+kappa: 18.0
+tukey_beta: 1.0

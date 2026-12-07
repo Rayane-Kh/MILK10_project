@@ -1,0 +1,354 @@
+{
+  "method": "group/attribute decomposition (DAP), one balanced LR detector per group on PCA features",
+  "features": [
+    "emb_omake_clin",
+    "emb_omake_derm",
+    "tab_all"
+  ],
+  "taxonomy": "auto",
+  "include_leaves": true,
+  "n_pca": 64,
+  "C": 0.01,
+  "groups_per_fold": [
+    {
+      "auto0": [
+        "MEL",
+        "NV"
+      ],
+      "auto1": [
+        "BEN_OTH",
+        "VASC"
+      ],
+      "auto2": [
+        "AKIEC",
+        "SCCKA"
+      ],
+      "auto3": [
+        "DF",
+        "INF"
+      ],
+      "auto4": [
+        "BEN_OTH",
+        "MEL",
+        "NV",
+        "VASC"
+      ],
+      "auto5": [
+        "AKIEC",
+        "BKL",
+        "SCCKA"
+      ],
+      "auto6": [
+        "BEN_OTH",
+        "MAL_OTH",
+        "MEL",
+        "NV",
+        "VASC"
+      ],
+      "auto7": [
+        "BEN_OTH",
+        "DF",
+        "INF",
+        "MAL_OTH",
+        "MEL",
+        "NV",
+        "VASC"
+      ],
+      "auto8": [
+        "AKIEC",
+        "BCC",
+        "BKL",
+        "SCCKA"
+      ]
+    },
+    {
+      "auto0": [
+        "MEL",
+        "NV"
+      ],
+      "auto1": [
+        "BEN_OTH",
+        "VASC"
+      ],
+      "auto2": [
+        "AKIEC",
+        "SCCKA"
+      ],
+      "auto3": [
+        "DF",
+        "INF"
+      ],
+      "auto4": [
+        "BEN_OTH",
+        "MEL",
+        "NV",
+        "VASC"
+      ],
+      "auto5": [
+        "BEN_OTH",
+        "MAL_OTH",
+        "MEL",
+        "NV",
+        "VASC"
+      ],
+      "auto6": [
+        "AKIEC",
+        "BKL",
+        "SCCKA"
+      ],
+      "auto7": [
+        "BEN_OTH",
+        "DF",
+        "INF",
+        "MAL_OTH",
+        "MEL",
+        "NV",
+        "VASC"
+      ],
+      "auto8": [
+        "AKIEC",
+        "BCC",
+        "BKL",
+        "SCCKA"
+      ]
+    },
+    {
+      "auto0": [
+        "MEL",
+        "NV"
+      ],
+      "auto1": [
+        "BEN_OTH",
+        "VASC"
+      ],
+      "auto2": [
+        "AKIEC",
+        "SCCKA"
+      ],
+      "auto3": [
+        "DF",
+        "INF"
+      ],
+      "auto4": [
+        "BEN_OTH",
+        "MEL",
+        "NV",
+        "VASC"
+      ],
+      "auto5": [
+        "BEN_OTH",
+        "MAL_OTH",
+        "MEL",
+        "NV",
+        "VASC"
+      ],
+      "auto6": [
+        "AKIEC",
+        "BKL",
+        "SCCKA"
+      ],
+      "auto7": [
+        "BEN_OTH",
+        "DF",
+        "INF",
+        "MAL_OTH",
+        "MEL",
+        "NV",
+        "VASC"
+      ],
+      "auto8": [
+        "AKIEC",
+        "BCC",
+        "BKL",
+        "SCCKA"
+      ]
+    },
+    {
+      "auto0": [
+        "MEL",
+        "NV"
+      ],
+      "auto1": [
+        "BEN_OTH",
+        "VASC"
+      ],
+      "auto2": [
+        "AKIEC",
+        "SCCKA"
+      ],
+      "auto3": [
+        "DF",
+        "INF"
+      ],
+      "auto4": [
+        "BEN_OTH",
+        "MEL",
+        "NV",
+        "VASC"
+      ],
+      "auto5": [
+        "AKIEC",
+        "BKL",
+        "SCCKA"
+      ],
+      "auto6": [
+        "BEN_OTH",
+        "DF",
+        "INF",
+        "MEL",
+        "NV",
+        "VASC"
+      ],
+      "auto7": [
+        "BEN_OTH",
+        "DF",
+        "INF",
+        "MAL_OTH",
+        "MEL",
+        "NV",
+        "VASC"
+      ],
+      "auto8": [
+        "AKIEC",
+        "BEN_OTH",
+        "BKL",
+        "DF",
+        "INF",
+        "MAL_OTH",
+        "MEL",
+        "NV",
+        "SCCKA",
+        "VASC"
+      ]
+    },
+    {
+      "auto0": [
+        "MEL",
+        "NV"
+      ],
+      "auto1": [
+        "BEN_OTH",
+        "VASC"
+      ],
+      "auto2": [
+        "AKIEC",
+        "SCCKA"
+      ],
+      "auto3": [
+        "DF",
+        "INF"
+      ],
+      "auto4": [
+        "BEN_OTH",
+        "DF",
+        "INF",
+        "VASC"
+      ],
+      "auto5": [
+        "AKIEC",
+        "BKL",
+        "SCCKA"
+      ],
+      "auto6": [
+        "BEN_OTH",
+        "DF",
+        "INF",
+        "MAL_OTH",
+        "VASC"
+      ],
+      "auto7": [
+        "BEN_OTH",
+        "DF",
+        "INF",
+        "MAL_OTH",
+        "MEL",
+        "NV",
+        "VASC"
+      ],
+      "auto8": [
+        "AKIEC",
+        "BCC",
+        "BKL",
+        "SCCKA"
+      ]
+    }
+  ],
+  "groups_test_refit": {
+    "auto0": [
+      "MEL",
+      "NV"
+    ],
+    "auto1": [
+      "BEN_OTH",
+      "VASC"
+    ],
+    "auto2": [
+      "AKIEC",
+      "SCCKA"
+    ],
+    "auto3": [
+      "DF",
+      "INF"
+    ],
+    "auto4": [
+      "BEN_OTH",
+      "MEL",
+      "NV",
+      "VASC"
+    ],
+    "auto5": [
+      "AKIEC",
+      "BKL",
+      "SCCKA"
+    ],
+    "auto6": [
+      "BEN_OTH",
+      "MAL_OTH",
+      "MEL",
+      "NV",
+      "VASC"
+    ],
+    "auto7": [
+      "BEN_OTH",
+      "DF",
+      "INF",
+      "MAL_OTH",
+      "MEL",
+      "NV",
+      "VASC"
+    ],
+    "auto8": [
+      "AKIEC",
+      "BCC",
+      "BKL",
+      "SCCKA"
+    ]
+  },
+  "cv": {
+    "auc": {
+      "mean": 0.9138554051372992,
+      "std": 0.01512068230169964
+    },
+    "ap": {
+      "mean": 0.5301130731294683,
+      "std": 0.02649035244798584
+    },
+    "macro_f1": {
+      "mean": 0.49202876277547763,
+      "std": 0.02261624031112363
+    }
+  },
+  "per_class_auc": {
+    "AKIEC": 0.9113681542406575,
+    "BCC": 0.9497611374943464,
+    "BEN_OTH": 0.873217115689382,
+    "BKL": 0.7881211557313762,
+    "DF": 0.9341424448567306,
+    "INF": 0.9559480637223158,
+    "MAL_OTH": 0.7856500224921278,
+    "MEL": 0.9379691930376803,
+    "NV": 0.9613758732885196,
+    "SCCKA": 0.9474143350375466,
+    "VASC": 0.9933790212958767
+  }
+}

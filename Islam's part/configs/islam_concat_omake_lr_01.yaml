@@ -1,0 +1,7 @@
+# Early fusion with the skin encoder: [omake_clin, omake_derm, tab_all] -> logistic regression.
+exp_id: islam_concat_omake_lr_01
+model: lr
+seed: 42
+embeddings: [emb_omake_clin, emb_omake_derm]
+tabular: [tab_all]
+C_grid: [0.0001, 0.0003, 0.001, 0.003]

@@ -1,0 +1,232 @@
+{
+ "exp_id": "islam_stack_lr_11",
+ "timestamp": "2026-12-07T17:54:12.562796+00:00",
+ "n_lesions": 4454,
+ "mean_auc_mean": 0.9133208242119235,
+ "mean_auc_std": 0.014386536112656056,
+ "mean_ap_mean": 0.5109343591646752,
+ "mean_ap_std": 0.028460028735647565,
+ "argmax_macro_f1_mean": 0.4536920021117866,
+ "argmax_macro_f1_std": 0.04094704062893047,
+ "folds": [
+  {
+   "fold": 0,
+   "n_samples": 891,
+   "mean_auc": 0.9072020052155189,
+   "mean_ap": 0.4990679690540277,
+   "argmax_macro_f1": 0.46130428124594264
+  },
+  {
+   "fold": 1,
+   "n_samples": 891,
+   "mean_auc": 0.9230494682175997,
+   "mean_ap": 0.5601069051766332,
+   "argmax_macro_f1": 0.518873223336007
+  },
+  {
+   "fold": 2,
+   "n_samples": 891,
+   "mean_auc": 0.9135129066559761,
+   "mean_ap": 0.48653846176186877,
+   "argmax_macro_f1": 0.42278576420440644
+  },
+  {
+   "fold": 3,
+   "n_samples": 891,
+   "mean_auc": 0.8928653686140717,
+   "mean_ap": 0.5056292841841397,
+   "argmax_macro_f1": 0.44959525831045616
+  },
+  {
+   "fold": 4,
+   "n_samples": 890,
+   "mean_auc": 0.9299743723564508,
+   "mean_ap": 0.5033291756467067,
+   "argmax_macro_f1": 0.41590148346212086
+  }
+ ],
+ "owner": "islam",
+ "config": {
+  "exp_id": "islam_stack_lr_11",
+  "seed": 42,
+  "base_models": [
+   "islam_dinov3b_lp_clin_01",
+   "islam_dinov3b_lp_derm_01",
+   "islam_tab_xgb_01"
+  ],
+  "transform": "log",
+  "grid": {
+   "C": [
+    0.001,
+    0.01,
+    0.1,
+    1.0
+   ],
+   "class_weight": [
+    "balanced",
+    null
+   ]
+  },
+  "temperature_scaling": true,
+  "class_bias": true
+ },
+ "notes": {
+  "base_models": [
+   "islam_dinov3b_lp_clin_01",
+   "islam_dinov3b_lp_derm_01",
+   "islam_tab_xgb_01"
+  ],
+  "transform": "log",
+  "meta_learner": "StandardScaler + multinomial LogisticRegression(C=0.1, class_weight=None)",
+  "calibration": {
+   "nll_before": 0.8118275868566942,
+   "ece_before": 0.019823404930862685,
+   "temperature": 1.008400268181836,
+   "nll_after": 0.811792617160129,
+   "ece_after": 0.0217958715168241
+  },
+  "class_bias": {
+   "macro_f1_before": 0.45014001145579563,
+   "macro_f1_after": 0.4536920021117866,
+   "fold_offsets": [
+    [
+     1.0,
+     -1.2,
+     0.6,
+     0.2,
+     -0.2,
+     0.6,
+     2.8,
+     -1.0,
+     0.0,
+     0.8,
+     0.8
+    ],
+    [
+     0.2,
+     -1.2,
+     0.2,
+     0.0,
+     0.6,
+     1.0,
+     2.8,
+     -1.0,
+     -0.8,
+     0.2,
+     0.8
+    ],
+    [
+     0.6,
+     -1.2,
+     -1.2,
+     -0.2,
+     0.2,
+     0.4,
+     3.0,
+     -0.8,
+     -1.2,
+     0.0,
+     -1.0
+    ],
+    [
+     0.2,
+     -1.0,
+     1.0,
+     0.0,
+     0.6,
+     1.0,
+     2.8,
+     -1.0,
+     -1.0,
+     0.4,
+     0.6
+    ],
+    [
+     0.2,
+     -1.2,
+     0.8,
+     0.0,
+     -1.0,
+     0.8,
+     3.0,
+     -0.2,
+     -0.2,
+     0.6,
+     0.8
+    ]
+   ],
+   "test_offsets": {
+    "AKIEC": 0.2,
+    "BCC": -1.0,
+    "BEN_OTH": 0.0,
+    "BKL": 0.0,
+    "DF": 0.6,
+    "INF": 1.0,
+    "MAL_OTH": 2.8,
+    "MEL": -1.0,
+    "NV": -1.0,
+    "SCCKA": 0.2,
+    "VASC": 0.0
+   }
+  },
+  "cv": {
+   "auc": {
+    "mean": 0.9133182762834071,
+    "std": 0.014386658237238316
+   },
+   "ap": {
+    "mean": 0.5109346131658807,
+    "std": 0.028459902629352215
+   },
+   "macro_f1": {
+    "mean": 0.4536920021117866,
+    "std": 0.04094704062893047
+   }
+  },
+  "base_cv": {
+   "islam_dinov3b_lp_clin_01": {
+    "auc": {
+     "mean": 0.8715443922478598,
+     "std": 0.020510787838102146
+    },
+    "ap": {
+     "mean": 0.4051712145247657,
+     "std": 0.02203052289310061
+    },
+    "macro_f1": {
+     "mean": 0.3579176156617016,
+     "std": 0.019714170092542983
+    }
+   },
+   "islam_dinov3b_lp_derm_01": {
+    "auc": {
+     "mean": 0.8776563050685027,
+     "std": 0.03250525632853813
+    },
+    "ap": {
+     "mean": 0.4663494191204487,
+     "std": 0.052336369084722285
+    },
+    "macro_f1": {
+     "mean": 0.4200958387707573,
+     "std": 0.03202265495026541
+    }
+   },
+   "islam_tab_xgb_01": {
+    "auc": {
+     "mean": 0.8468642935805409,
+     "std": 0.016978862804119237
+    },
+    "ap": {
+     "mean": 0.35129757093517994,
+     "std": 0.02273725720790668
+    },
+    "macro_f1": {
+     "mean": 0.33312519049751127,
+     "std": 0.042251988527639096
+    }
+   }
+  },
+  "leakage_checks": "passed: OOF sets == trainval, test sets == test, no overlap, meta OOF on same folds"
+ }
+}

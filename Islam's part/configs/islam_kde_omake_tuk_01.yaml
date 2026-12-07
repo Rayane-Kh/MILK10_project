@@ -1,0 +1,11 @@
+# Pillar 1: Tukey power-normalized (beta=0.5) whitened vMF-KDE on MAGEN-O-MAKE + rare trainval views.
+exp_id: islam_kde_omake_tuk_01
+seed: 42
+family: vmf_kde
+embeddings: [emb_omake_clin, emb_omake_derm]
+aug_file: features/aug_omake_rare.npz
+aug_modalities: [clin, derm]
+gamma: 0.20
+alpha: 1.0
+kappa: 20.0
+tukey_beta: 0.5

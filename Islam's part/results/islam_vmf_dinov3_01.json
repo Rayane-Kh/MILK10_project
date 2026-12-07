@@ -1,0 +1,145 @@
+{
+ "exp_id": "islam_vmf_dinov3_01",
+ "timestamp": "2026-12-07T17:54:15.839329+00:00",
+ "n_lesions": 4454,
+ "mean_auc_mean": 0.9170556059982047,
+ "mean_auc_std": 0.012203587656669122,
+ "mean_ap_mean": 0.5196586065276907,
+ "mean_ap_std": 0.03059158300790066,
+ "argmax_macro_f1_mean": 0.4249843519533284,
+ "argmax_macro_f1_std": 0.03405598122424474,
+ "folds": [
+  {
+   "fold": 0,
+   "n_samples": 891,
+   "mean_auc": 0.9145813940649837,
+   "mean_ap": 0.5000024157013335,
+   "argmax_macro_f1": 0.41300135543876687
+  },
+  {
+   "fold": 1,
+   "n_samples": 891,
+   "mean_auc": 0.9262038705995934,
+   "mean_ap": 0.5630545605225918,
+   "argmax_macro_f1": 0.4802560474483281
+  },
+  {
+   "fold": 2,
+   "n_samples": 891,
+   "mean_auc": 0.9042580011889485,
+   "mean_ap": 0.531547096852237,
+   "argmax_macro_f1": 0.43022288763552824
+  },
+  {
+   "fold": 3,
+   "n_samples": 891,
+   "mean_auc": 0.9074018383799737,
+   "mean_ap": 0.4831658460368566,
+   "argmax_macro_f1": 0.411578874244648
+  },
+  {
+   "fold": 4,
+   "n_samples": 890,
+   "mean_auc": 0.9328329257575241,
+   "mean_ap": 0.5205231135254341,
+   "argmax_macro_f1": 0.3898625949993708
+  }
+ ],
+ "owner": "islam",
+ "config": {
+  "exp_id": "islam_vmf_dinov3_01",
+  "seed": 42,
+  "family": "vmf_lda",
+  "embeddings": [
+   "emb_dinov3b_clin",
+   "emb_dinov3b_derm"
+  ],
+  "gamma": 0.2,
+  "alpha": 0.8,
+  "tukey_beta": 1.0
+ },
+ "notes": {
+  "config": {
+   "exp_id": "islam_vmf_dinov3_01",
+   "seed": 42,
+   "family": "vmf_lda",
+   "embeddings": [
+    "emb_dinov3b_clin",
+    "emb_dinov3b_derm"
+   ],
+   "gamma": 0.2,
+   "alpha": 0.8,
+   "tukey_beta": 1.0
+  },
+  "family": "vmf_lda",
+  "calibration": {
+   "fold_cal": [
+    {
+     "scale": 2.0931,
+     "prior_weight": 1.0071
+    },
+    {
+     "scale": 2.0699,
+     "prior_weight": 0.9891
+    },
+    {
+     "scale": 2.0964,
+     "prior_weight": 0.9952
+    },
+    {
+     "scale": 2.0739,
+     "prior_weight": 0.9966
+    },
+    {
+     "scale": 2.1011,
+     "prior_weight": 0.9984
+    }
+   ],
+   "test_cal": {
+    "scale": 2.0868,
+    "prior_weight": 0.9973
+   }
+  },
+  "cv": {
+   "auc": {
+    "mean": 0.9170566455884861,
+    "std": 0.012203268283634557
+   },
+   "ap": {
+    "mean": 0.5196586506142239,
+    "std": 0.030591092639460644
+   },
+   "macro_f1": {
+    "mean": 0.4249843519533284,
+    "std": 0.03405598122424474
+   }
+  },
+  "per_class_auc": {
+   "AKIEC": 0.9001660865645391,
+   "BCC": 0.9265928878335593,
+   "BEN_OTH": 0.84592697746422,
+   "BKL": 0.8171158333983986,
+   "DF": 0.928726035868893,
+   "INF": 0.9401092259206493,
+   "MAL_OTH": 0.9166666666666667,
+   "MEL": 0.9347226417768678,
+   "NV": 0.9533312963482914,
+   "SCCKA": 0.9425533978675231,
+   "VASC": 0.9821477118260081
+  },
+  "per_class_ap": {
+   "AKIEC": 0.40179299488575027,
+   "BCC": 0.9043118514515524,
+   "BEN_OTH": 0.2505786679553038,
+   "BKL": 0.4526831320509885,
+   "DF": 0.4303432505560207,
+   "INF": 0.16916786679158072,
+   "MAL_OTH": 0.14200150386554394,
+   "MEL": 0.6309483467418678,
+   "NV": 0.7941736701317843,
+   "SCCKA": 0.7208658849005035,
+   "VASC": 0.6556463365025215
+  },
+  "leakage_checks": "passed: all whiteners, scalers, augmentations, and calibrators fitted inside training folds only"
+ }
+}

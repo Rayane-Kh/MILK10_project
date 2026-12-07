@@ -1,0 +1,4 @@
+# Zero-shot: cosine between the derm image and each class's text description. No labels, no training.
+exp_id: islam_zs_omake_derm_01
+embedding: emb_omake_derm
+definitions: configs/islam_class_definitions.yaml
