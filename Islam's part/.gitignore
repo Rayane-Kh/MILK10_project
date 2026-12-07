@@ -1,4 +1,0 @@
-# Contract: no feature files in Git (shared drive). Raid's predictions are Raid's to publish.
-features/*.npz
-predictions/raid_*/
-__pycache__/
