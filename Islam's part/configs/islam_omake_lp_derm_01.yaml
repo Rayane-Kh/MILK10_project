@@ -1,7 +1,0 @@
-# Linear probe on frozen MAGEN-O-MAKE skin embeddings (derm), same protocol as Raid's probes.
-exp_id: islam_omake_lp_derm_01
-model: lr
-seed: 42
-embeddings: [emb_omake_derm]
-tabular: []
-C_grid: [0.0001, 0.0003, 0.001, 0.003]

@@ -1,7 +1,0 @@
-# Early fusion: [emb_clin, emb_derm, tab_all] -> logistic regression (C chosen on the folds).
-exp_id: islam_concat_lr_01
-model: lr
-seed: 42
-embeddings: [emb_dinov2s_clin, emb_dinov2s_derm]
-tabular: [tab_all]
-C_grid: [0.001, 0.01, 0.1]
