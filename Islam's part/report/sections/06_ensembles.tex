@@ -1,21 +1,19 @@
 \section{Tabular, ensembles and fusion}
 \label{sec:ensembles}
 
-This section answers three questions. Does the tabular data help? Which ensemble (bagging, boosting,
-stacking) works best? Is it better to combine the modalities \emph{early} (concatenate the features) or
-\emph{late} (stack the predictions)? It ends with our scores on the official ISIC benchmark.
+Does the tabular data help? Which ensemble works best? Is it better to combine the modalities \emph{early} (concatenate the
+features) or \emph{late} (stack the predictions)? We then present our final model.
 
 \textbf{Protocol.} Unless stated otherwise, numbers are 5-fold cross-validation (CV) on the 4{,}454 trainval
 lesions: mean one-vs-rest AUC, mean average precision (AP) and macro-F1 of the most probable class. The internal
 test set (786 lesions) was not used to train, tune or choose anything. Scalers, PCA, imputation, class
-weights and decision offsets are fitted inside the training folds. Hyperparameters and the temperature
-are chosen on the same 5 folds that we report, so the scores are slightly optimistic. The table lists our main models; the
-``skin encoder'' and the ``offsets'' are explained with early and late fusion below.
+weights and decision offsets are fitted inside the training folds. Hyperparameters and the temperature are chosen on the same 5 folds, so the scores are slightly optimistic. The last column of the table
+is macro-F1 with a decision rule made for rare classes: the offsets of the late-fusion subsection or, for the last two rows, the rule of the final model.
 
 \begin{center}\small
 \begin{tabular}{lcccc}
 \toprule
-Model & AUC & AP & F1 & F1, offsets \\
+Model & AUC & AP & F1 & F1, rule \\
 \midrule
 XGBoost, demographics only & 0.697 $\pm$ 0.034 & 0.199 & 0.151 & -- \\
 XGBoost, MONET only & 0.821 $\pm$ 0.024 & 0.317 & 0.303 & -- \\
@@ -29,17 +27,15 @@ XGBoost & 0.887 $\pm$ 0.016 & 0.452 & 0.407 & -- \\
 Early: concat MLP, DINOv2 & 0.885 $\pm$ 0.019 & 0.437 & 0.379 & 0.417 \\
 Early: concat LR, DINOv2 & 0.891 $\pm$ 0.014 & 0.467 & 0.418 & 0.443 \\
 Early: concat LR, skin encoder & 0.916 $\pm$ 0.028 & 0.579 & 0.508 & 0.537 \\
-Early: concat LR, both encoders & 0.927 $\pm$ 0.020 & 0.579 & \textbf{0.513} & \textbf{0.548} \\
+Early: concat LR, both encoders & 0.927 $\pm$ 0.020 & 0.579 & 0.513 & 0.548 \\
 \midrule
 Late: stack 03, DINOv2, no tabular & 0.900 $\pm$ 0.019 & 0.461 & 0.396 & 0.420 \\
 Late: stack 01, DINOv2 + tabular & 0.907 $\pm$ 0.017 & 0.481 & 0.433 & 0.450 \\
 Late: stack 05, skin encoder + tabular & 0.930 $\pm$ 0.012 & 0.564 & 0.446 & 0.521 \\
 Late: stack 10, 05 + small-class models & 0.929 $\pm$ 0.017 & 0.582 & 0.493 & 0.548 \\
 \midrule
-HPool + ExactPB (same 8 bases as stack 12) & 0.940 $\pm$ 0.013 & 0.613 & -- & 0.576 \\
-Chain-rule + HPool, raw posterior & \textbf{0.952} $\pm$ 0.005 & \textbf{0.650} & \textbf{0.577} & -- \\
-Chain-rule + HPool, inductive ExactPB & \textbf{0.952} $\pm$ 0.005 & \textbf{0.650} & \textbf{0.577} & 0.582 \\
-Chain-rule + HPool, batch ExactPB & \textbf{0.952} $\pm$ 0.005 & \textbf{0.650} & \textbf{0.577} & \textbf{0.612} \\
+\textbf{Final model, one lesion at a time} & \textbf{0.952} $\pm$ 0.005 & \textbf{0.650} & \textbf{0.577} & 0.582 \\
+\textbf{Final model, whole batch} & \textbf{0.952} $\pm$ 0.005 & \textbf{0.650} & \textbf{0.577} & \textbf{0.612} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -54,187 +50,69 @@ either alone (0.847). MONET scores are computed from the images by a vision-lang
 
 \subsection{Bagging and boosting}
 The input is each DINOv2 embedding reduced to 32 PCA components, plus the tabular columns.
-
-\textbf{Bagging.} Each tree of the random forest (500 trees) can be tested on the lesions it did not see: this is the
-out-of-bag (OOB) estimate. It agrees with CV: accuracy 0.663 (OOB) against 0.665 (CV), AUC 0.860 against 0.875. OOB
-is therefore an almost free validation. The forest has a good AUC but the lowest macro-F1 of the
-four tree ensembles (0.272), because it mostly answers the large classes.
-
-\textbf{Boosting.} Each new tree corrects the errors of the previous ones. XGBoost is the best tree ensemble
-(0.407). It still does not beat a simple logistic regression on the full embeddings (0.418), possibly
-because PCA discards information.
+\textbf{Bagging:} each tree of the random forest can be tested on the lesions it did not see. This out-of-bag (OOB) estimate agrees with
+CV: accuracy 0.663 (OOB) against 0.665 (CV), AUC 0.860 against 0.875. The forest has the lowest macro-F1 of the four tree ensembles
+(0.272) because it mostly answers the large classes. \textbf{Boosting:} each new tree corrects the errors of the previous ones. XGBoost is
+the best tree ensemble (0.407), but a simple logistic regression on the full embeddings does slightly better (0.418).
 
 \subsection{Early fusion}
-The clinical embedding, the dermoscopic embedding and the tabular columns are concatenated and given to
-one model. Logistic regression (LR) with balanced class weights beats a small neural network (MLP). Replacing
-DINOv2 by MAGEN-O-MAKE, an encoder pretrained on dermatology images and texts (the ``skin encoder''), raises macro-F1
-from 0.418 to 0.508.
+The two image embeddings and the tabular columns are concatenated and given to one model. Logistic regression (LR) with balanced class
+weights beats a small neural network (MLP). Replacing DINOv2 by MAGEN-O-MAKE, an encoder pretrained on dermatology images and texts (the
+``skin encoder''), raises macro-F1 from 0.418 to 0.508.
 
 \subsection{Late fusion: stacking}
 \textbf{Design.} Stack 01 has three base models: a linear probe on the clinical embedding, one on the dermoscopic
 embedding (both by Raid), and the tabular XGBoost. The meta-learner is a multinomial logistic regression on
-their $3 \times 11 = 33$ log-probabilities. It is trained on \emph{out-of-fold} (OOF) predictions: each base
-prediction comes from a model that never saw that lesion. Otherwise the meta-learner would trust models that
-memorized their training data. For the test set, base models are refitted on all trainval lesions.
+their $3 \times 11 = 33$ log-probabilities. It is trained on \emph{out-of-fold} (OOF) predictions, made by models that never saw the lesion; otherwise it would trust models that memorized their training data. For the test set, base models are refitted on all trainval lesions.
 
 \textbf{Decision offsets.} The most probable class is too often a large class. We add one offset per class to
 the logit, $\sigma(\operatorname{logit} p_c + b_c)$, tuned for macro-F1. The offsets used on a fold are learned on the
 other four. They do not change the ranking inside a class, so AUC and AP stay the same.
 
-\textbf{Results.} The tabular branch helps (stack 03 $\to$ 01: +0.03 macro-F1, better in 5/5 folds). The skin encoder
-helps more (01 $\to$ 05: +0.07, 5/5 folds). Adding the concatenation LR or the boosted XGBoost as a fourth base
-model of stack 01 does not help (0.435 and 0.439 against 0.450).
+\textbf{Results.} The tabular branch helps (stack 03 $\to$ 01: +0.03 macro-F1, better in 5/5 folds), and the skin encoder helps more (01 $\to$ 05:
++0.07, 5/5 folds). This is not only a matter of size: with DINOv3, a general encoder as large as the skin encoder, the same stack reaches 0.454
+against 0.521. Stack 10 adds three base models for the small classes (two zero-shot models that compare the image with a text description of each
+class, and a probe trained with extra views of small-class lesions) and reaches 0.548.
 
-\textbf{Calibration.} A temperature $T$ is fitted on the OOF rows. Stack 01 was already calibrated ($T = 1.02$,
-calibration error ECE 0.013). Stack 10 was under-confident ($T = 0.90$), and its ECE falls from 0.034 to 0.017. The offsets
-then give back part of this gain (ECE 0.029).
+\textbf{Calibration.} A temperature $T$ is fitted on the OOF rows. Stack 01 was already calibrated ($T = 1.02$, calibration error ECE 0.013). For stack
+10 ($T = 0.90$), ECE falls from 0.034 to 0.017, and the offsets give back part of this gain (0.029).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.80\textwidth]{fig_6_models.png}
-\caption{All models of this section by family, 5-fold CV. Open circles: the same model with decision offsets.}
+\includegraphics[width=0.62\textwidth]{fig_6_models.png}
+\caption{Main models of this section by family, 5-fold CV. Stacks and final model include their decision rule.}
 \label{fig:ens-models}
 \end{figure}
 
 \subsection{Late or early fusion?}
-\textbf{There is no clear winner.} For a fair comparison, both sides get the same inputs and the same nested offsets.
-Late fusion has the better AUC with both encoders (0.907 against 0.891, and 0.930 against 0.916). On macro-F1, late
-fusion is slightly ahead with DINOv2 (0.450 against 0.443) and early fusion with the skin encoder (0.537 against 0.521);
-in both cases the stack wins only 2 of 5 folds. Per class, with the skin encoder, the stack is better on BKL (0.53
-against 0.50) and SCCKA (0.66 against 0.64). Concatenation is better on AKIEC (0.49 against 0.44), INF (0.41 against 0.31), DF
-(0.56 against 0.50) and BEN\_OTH (0.30 against 0.25), possibly because its class weights are balanced.
+\textbf{There is no clear winner.} With the same inputs and the same nested offsets, late fusion has the better AUC with both encoders (0.907 against
+0.891, and 0.930 against 0.916). On macro-F1, late fusion is slightly ahead with DINOv2 (0.450 against 0.443) and early fusion with the skin
+encoder (0.537 against 0.521). Per class, with the skin encoder, the stack is better on BKL and SCCKA, and concatenation on AKIEC, INF, DF and
+BEN\_OTH, possibly because its class weights are balanced. The best models of the two types also tie at 0.548.
 
-Our two best models also tie at 0.548: stack 10, and the concatenation of both encoders. Stack 10 is ahead in 4 of 5
-folds; the other model catches up in the last fold, where it finds one MAL\_OTH lesion. We keep stack 10 for its
-slightly better AUC and AP, not because it clearly wins.
-
-\subsection{Small classes}
-Five classes have fewer than 50 trainval lesions: DF 44, INF 42, VASC 40, BEN\_OTH 37 and MAL\_OTH 8. Each counts as much as
-BCC (2{,}144 lesions) in macro-F1. Stack 10 adds three base models to stack 05, without any new
-image. Two are \emph{zero-shot}: they compare the image with a text description of each class. The third is a linear
-probe trained with extra views (flips, rotations, crops) of small-class training lesions and with the class
-descriptions as extra training points. The mean F1 of the five classes rises from 0.363 to 0.408, better in 5/5 folds (DF
-$0.50 \to 0.61$, INF $0.31 \to 0.39$).
-
-\textbf{MAL\_OTH remains unsolved.} Its F1 is 0 in every stack of this section. It is not one disease but a
-group of different rare cancers, and we have 8 examples. We tried to detect it as ``none of the other classes'', to
-separate it from each class one by one, and to learn what an unknown cancer looks like by hiding a known one. With cut-offs
-chosen fairly, each attempt found 0 of the 8 lesions. One by one, it is easy to separate from SCCKA (AUC 0.99) but not from
-BCC (0.74), BEN\_OTH (0.66) or BKL (0.65).
-
-\subsection{Choice of the image encoder}
-MAGEN-O-MAKE is larger than the DINOv2 model we use. To check that size is not the reason for its gain, we repeated the
-experiment with DINOv3, a general encoder of the same size.
-
-\begin{center}\small
-\begin{tabular}{lccccc}
-\toprule
-& \multicolumn{3}{c}{Linear probe, macro-F1} & \multicolumn{2}{c}{Stack with tabular} \\
-Frozen encoder & clin & derm & both & AUC & macro-F1 \\
-\midrule
-DINOv2 ViT-S/14 (general) & 0.321 & 0.399 & 0.402 & 0.907 & 0.450 \\
-DINOv3 ViT-B/16 (general) & 0.358 & 0.420 & 0.444 & 0.913 & 0.454 \\
-MAGEN-O-MAKE ViT-B/16 (skin) & \textbf{0.404} & \textbf{0.455} & \textbf{0.504} & \textbf{0.930} & \textbf{0.521} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-At equal size, the skin encoder has the better macro-F1 in 5/5 folds for every probe and for the stack. Adding DINOv3 to stack
-10 raises AUC to 0.935 but lowers macro-F1 to 0.529, so we did not keep it.
-
-\subsection{Removing the small-class bottleneck}
-\label{sec:ens-rare-geometry}
-Why did adding DINOv3 to stack 10 raise AUC ($0.930 \to 0.935$) while \emph{lowering} macro-F1 ($0.548 \to 0.529$), and why did
-\texttt{MAL\_OTH} remain at F1 = 0? Diagnosing the meta-learner reveals five distinct mathematical failure modes on the five rare classes
-(\texttt{BEN\_OTH} 37, \texttt{DF} 44, \texttt{INF} 42, \texttt{VASC} 40, \texttt{MAL\_OTH} 8):
-\begin{enumerate}
-\item \textbf{Isotropic $L_2$ minority collapse:} multinomial logistic regression with shared regularization $\lambda$ shrinks class-$c$
-weights at rate $O(\lambda / n_c)$. In stack 10, the meta-weight norm for \texttt{MAL\_OTH} is 0.42 against 3.17 for \texttt{BCC}.
-\item \textbf{High-dimensional norm bias:} in $d \approx 3{,}359$ dimensions, linear probes incur $O(d/n_c)$ estimation variance on rare classes.
-\item \textbf{Unimodal averaging of catch-all classes:} \texttt{BEN\_OTH}, \texttt{INF} and \texttt{MAL\_OTH} are heterogeneous umbrellas
-of distinct diseases; a single linear hyperplane averages away their sub-modes.
-\item \textbf{Log-opinion pooling vetoes rare experts:} geometric averaging multiplies probabilities, so one model assigning near-zero
-probability to \texttt{MAL\_OTH} vetoes an orthogonal expert that ranks it first.
-\item \textbf{Heuristic decision offsets:} capped coordinate-ascent offsets $b_c \in [-3, 3]$ cannot approximate the finite-sample
-Bayes-optimal decision rule for macro-F1 when $n_c \le 8$.
-\end{enumerate}
-
-We address all five failure modes with a four-pillar architecture fitted strictly inside each training fold (no test labels or forbidden
-columns are ever used):
-
-\textbf{Pillar 1: Rare-class hyperspherical and multimodal base experts.} We add nine leak-free base models designed for low-$n_c$ geometry:
+\subsection{Final model}
+\label{sec:ens-final}
+Five classes have fewer than 50 trainval lesions (DF 44, INF 42, VASC 40, BEN\_OTH 37, MAL\_OTH 8), but each counts as much as BCC (2{,}144) in
+macro-F1. The final model changes four things in stack 10.
 \begin{itemize}
-\item \emph{Hyperspherical vMF-LDA} (on MAGEN-O-MAKE, DINOv3, and concatenated $L_2$-normalized embeddings): a common Ledoit--Wolf
-shrinkage within-class covariance $\hat{\Sigma}_W$ shared across all 11 classes eliminates $O(d/n_c)$ collapse. On DINOv3 alone,
-\texttt{MAL\_OTH} AUC reaches 0.917 (AP 0.142), ranking a true \texttt{MAL\_OTH} lesion \#1 out of 4{,}454.
-\item \emph{Multi-modal vMF-KDE} (and a Tukey power-transformed variant): kernel density
-$p_c(z) \propto \frac{1}{n_c}\sum_{i \in c} \exp(\kappa z^\top z_i)$ captures multi-modal catch-all classes without averaging sub-modes
-(\texttt{BEN\_OTH} AP 0.398, \texttt{INF} AP 0.352, \texttt{VASC} AP 0.865).
-\item \emph{Power-law whitened LR} (balanced with exact Bayes prior restoration $\log p_c \leftarrow \log p_c + \log \pi_c$): PCA whitening
-with spectrum $s_j^{-\gamma}$ ($\gamma = 0.5$) decorrelates concatenated embeddings, reaching AUC 0.943 and AP 0.604 from a single model.
-\item \emph{Prompt-debiased zero-shot sub-concept LSE}: multi-prototype LogSumExp over clinical and dermoscopic text descriptions with
-mean-prompt debiasing. With zero training labels, it achieves \texttt{MAL\_OTH} AP 0.127 and ranks a second true \texttt{MAL\_OTH} lesion
-\#1 out of 4{,}454.
+\item \textbf{New base models.} Three compare the lesion with the centre of each class, three with similar training lesions, two are logistic
+regressions on whitened embeddings, and one is zero-shot (for MAL\_OTH only).
+\item \textbf{A more careful combination.} Sixteen models are combined by a weighted sum of their log-probabilities. The weights cannot be negative, and those of
+each class are pulled toward weights shared by all classes, because a rare class has too little data to learn its own.
+\item \textbf{A separate detector for MAL\_OTH.} It averages four calibrated models, with weights set by hand. The other ten classes share the remaining probability.
+\item \textbf{A decision rule computed for macro-F1.} It maximizes the expected macro-F1, which can be computed from the probabilities without labels. \emph{One
+lesion at a time}: the rule comes from the predictions of the other folds. \emph{Whole batch}: it comes from the unlabelled predictions of the evaluated fold, so it
+needs many lesions at once.
 \end{itemize}
 
-\textbf{Pillar 2: Conic precision-matched hierarchical pooling (HPool).} Instead of unconstrained multinomial LR, we combine the $M$ base
-log-probabilities with non-negative weights $W_{c,m} \ge 0$ regularized toward a shared expert prior $\bar{w}_m$ with class-precision
-scaling:
-\[
-\min_{W \ge 0,\, b} \; \mathcal{L}_{\mathrm{CE}}(W, b) + \sum_{c=1}^{C} \lambda_c \|W_{c,:} - \bar{w}\|_2^2,
-\qquad \lambda_c = \lambda_0 \left(\frac{n_c}{N/C}\right)^{\eta}.
-\]
-Non-negativity prevents sign-flipping overfitting, while $\lambda_c$ borrows strength from the shared expert prior on rare classes without
-collapsing their logits. On the \emph{exact same 8 base models} as stack 12, replacing multinomial LR + offsets with Conic HPool + ExactPB
-raises macro-F1 from 0.529 to 0.576 (+0.048, 5/5 folds).
-
-\textbf{Pillar 3: Exact chain-rule factorization for \texttt{MAL\_OTH}.} We decompose the 11-class posterior via the exact chain rule:
-\[
-P(y = \text{MAL\_OTH} \mid x) = q(x), \qquad
-P(y = c \mid x) = \bigl(1 - q(x)\bigr)\, P(y = c \mid y \ne \text{MAL\_OTH},\, x).
-\]
-The binary gate $q(x)$ uses \emph{linear-opinion (OR) pooling} of Platt-calibrated orthogonal rare experts (DINOv3 vMF-LDA, zero-shot LSE,
-whitened LR, O-MAKE vMF-KDE), so a rare cancer flagged by one expert is not vetoed by another. The 10-class conditional uses
-temperature-scaled Conic HPool. This raises overall AUC from 0.930 to 0.952, AP from 0.582 to 0.650, and improves probability calibration
-(NLL $0.706 \to 0.645$, ECE $0.017 \to 0.015$).
-
-\textbf{Pillar 4: Exact finite-sample Poisson--Binomial Bayes Macro-F1.} Given calibrated probabilities $P_{i,c}$ on a set of $M$ lesions,
-the true-positive count for class $c$ under predicted set $S_c$ is a Poisson--Binomial random variable
-$T_c = \sum_{i \in S_c} Y_{i,c}$ with $Y_{i,c} \sim \operatorname{Bernoulli}(P_{i,c})$. We compute its exact PMF in $O(M \log M)$
-($\approx 1$\,ms) via the shifted characteristic-function DFT (verified against exact $2^{14}$ enumeration to $5.55 \times 10^{-17}$), and
-maximize $\frac{1}{C}\sum_c \operatorname{E}[\mathrm{F1}_c(S_c)]$ by coordinate ascent without using any test labels. A strictly monotone
-zero-saturation link $\tilde{p}_{i,c} = \sigma(\operatorname{arcsinh}(a_c P_{i,c} - d_c))$ maps the optimal decisions to the 0.5 threshold
-while preserving per-class AUC and AP identically (0.00 float64 drift). We evaluate both a \emph{strictly single-patient inductive} variant
-(fitting $(a_c, d_c)$ on training folds only) and the \emph{zero-label batch} variant (solving on the unlabelled test fold).
-
-\begin{center}\small
-\begin{tabular}{lcccccc}
-\toprule
-Model & AUC & AP & CV F1 & Large-6 & Rare-5 & Wins \\
-\midrule
-Stack 10 (baseline) & 0.930 $\pm$ 0.017 & 0.582 & 0.548 $\pm$ 0.027 & 0.666 & 0.408 & -- \\
-Stack 12 (10 + DINOv3) & 0.935 $\pm$ 0.014 & 0.592 & 0.529 $\pm$ 0.027 & 0.663 & 0.367 & 1/5 \\
-HPool + ExactPB (stack 12 bases) & 0.940 $\pm$ 0.013 & 0.613 & 0.576 $\pm$ 0.035 & 0.684 & 0.447 & 5/5 \\
-Chain + HPool, raw posterior & \textbf{0.952} $\pm$ 0.005 & \textbf{0.650} & 0.577 $\pm$ 0.058 & 0.692 & 0.447 & 4/5 \\
-Chain + HPool, inductive ExactPB & \textbf{0.952} $\pm$ 0.005 & \textbf{0.650} & 0.582 $\pm$ 0.044 & 0.694 & 0.448 & 5/5 \\
-Chain + HPool, batch ExactPB & \textbf{0.952} $\pm$ 0.005 & \textbf{0.650} & \textbf{0.612} $\pm$ 0.031 & \textbf{0.698} & \textbf{0.493} & \textbf{5/5} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\textbf{Statistical significance and per-class gains.} On a 2{,}000-draw paired bootstrap over the 4{,}454 OOF lesions against stack 10, the
-inductive variant gains $\Delta\mathrm{F1} = +0.0332$ (95\% CI $[+0.0087, +0.0564]$, $p = 0.0030$), and the batch ExactPB variant gains
-$\Delta\mathrm{F1} = +0.0557$ (95\% CI $[+0.0288, +0.0851]$, $p < 0.0005$), with simultaneous gains on both the five rare classes
-($\Delta = +0.0847$, $p = 0.0010$) and the six large classes ($\Delta = +0.0315$, $p < 0.0005$), winning 5/5 folds. Per class
-(stack 10 $\to$ batch ExactPB): \texttt{BEN\_OTH} $0.271 \to 0.444$, \texttt{INF} $0.389 \to 0.488$, \texttt{DF} $0.610 \to 0.642$,
-\texttt{MAL\_OTH} $0.000 \to 0.148$ (AUC $0.681 \to 0.914$), \texttt{AKIEC} $0.479 \to 0.543$, \texttt{MEL} $0.601 \to 0.656$,
-\texttt{BKL} $0.556 \to 0.590$, \texttt{SCCKA} $0.673 \to 0.695$, \texttt{NV} $0.802 \to 0.810$, \texttt{BCC} $0.888 \to 0.893$; only
-\texttt{VASC} dips slightly in F1 ($0.769 \to 0.744$) despite higher AP ($0.790 \to 0.873$) and AUC ($0.995 \to 0.998$).
+\textbf{Results.} AUC rises from 0.929 to 0.952; about two thirds of this gain come from MAL\_OTH alone. Macro-F1 rises from 0.548 to 0.582 (one lesion) and
+0.612 (batch), better than stack 10 in 5/5 folds in both cases. A paired bootstrap gives gains of 0.033 (95\% interval 0.009 to 0.056) and 0.056 (0.029 to
+0.085). The mean F1 of the five small classes rises from 0.408 to 0.448 and 0.493. \textbf{MAL\_OTH is still not reliably detected}: the batch version finds 2 of
+the 8 lesions with 17 false alarms, and the one-lesion version finds none.
 
 \subsection{Official ISIC benchmark}
 \label{sec:ens-official}
-The MILK10k benchmark has 479 other lesions with hidden labels; the website returns the scores. We made three submissions,
-in this order:
+The benchmark has 479 other lesions with hidden labels. We made three submissions:
 
 \begin{center}\small
 \begin{tabular}{lccc}
@@ -248,52 +126,16 @@ Submission & macro-F1 & AUC & AP \\
 \end{tabular}
 \end{center}
 
-\textbf{Why 0.468 and not 0.548?} An important reason is that the class mix is different. From the per-class scores of submission 1 we
-could work out that BCC is about 13\% of the official lesions, against 48\% in training, and SCCKA about 24\% against 9\%. The
-offsets of stack 10 were learned for the training mix, so the model answered BCC too often (82 wrong BCC answers).
-
-\textbf{Submission 2} answers MAL\_OTH for the 1\% of lesions whose best class is the weakest. Two of the 5 flagged lesions were
-correct. The same rule had found 0 of 8 on trainval, so this gain may be luck.
-
-\textbf{Submission 3: the class-mix rule.} It works in two steps. (1) Estimate the class mix of the new lesions from the
-model's probabilities, without labels, and test whether it differs from the training mix more than chance allows. (2) If not, keep
-stack 10. If so, correct the probabilities to the estimated mix and give each lesion the class that adds most to the
-expected macro-F1. On the official lesions the test clearly detected a change, and 54 answers changed. Wrong BCC answers fell from 82
-to 58. F1 rose for BCC ($0.57 \to 0.61$), DF ($0.47 \to 0.62$), BEN\_OTH ($0 \to 0.18$) and MAL\_OTH ($0 \to 0.18$), and fell for VASC
-($0.67 \to 0.55$).
-
-The rule was checked on trainval before it was submitted. A first version without the test of step 1 lost too much in normal
-CV (0.533), so we added the test and judged it on new simulated mixes. On 600 batches with random class mixes, macro-F1 is
-0.492 against 0.448 for stack 10, and better in 88\% of them. With the training mix it costs a little (CV 0.544 against 0.548). It is
-useful only when the class mix changes.
-
-\textbf{How to read these scores.} Only submission 1 is fully blind. We designed the other two after seeing its result, so 0.504 is
-not an independent estimate. The class counts worked out from submission 1 gave us the idea but are not an input of the rule.
-The rule does use all the unlabelled test lesions together, so it cannot be applied to one patient alone. The gains on
-BEN\_OTH and MAL\_OTH come from one and two correct lesions.
-
-\textbf{Prepared submission 4 (Chain-rule + HPool + class-mix EM + ExactPB).} We combined the four-pillar calibrated posterior
-(\texttt{chain\_raw\_01}) with the unlabelled MAP-EM class-mix shift rule of submission 3 ($\alpha = 60$, 99\% KL premise test) followed
-by our exact Poisson--Binomial solver (\texttt{submission\_chain\_shift\_pb\_01.csv}). Evaluated strictly on trainval OOF before
-submission, this combination retains CV macro-F1 0.602 on unshifted folds while dominating both unshifted \texttt{chain\_pb\_01} and
-submission 3 under class-mix shift: on 200 random shifted batches ($\mathrm{Dir}(1)$, $M=479$), macro-F1 reaches \textbf{0.574} against
-0.482 without shift (winning 99.5\% of batches) and 0.496 for submission 3 (winning 98.0\%, AP $0.602 \to 0.670$); on 200 strong-shift
-batches ($\mathrm{Dir}(0.5)$), it reaches \textbf{0.505} against 0.416 without shift (100\% wins) and 0.438 for submission 3 (98.5\%
-wins). On the 479 official lesions, the premise test clearly rejects the training mix ($\mathrm{KL} = 0.278 > 0.178$), revising 73/479
-answers (\texttt{BCC} $145 \to 97$, \texttt{SCCKA} $106 \to 133$, \texttt{MAL\_OTH} $3 \to 5$, expected macro-F1 0.588 pending blind
-ISIC evaluation). As with submission 3, the shift-adapted solver uses the unlabelled test batch jointly; for single-patient deployment,
-\texttt{chain\_pb\_ind\_01} (CV macro-F1 0.582) requires no test batch.
+An important reason for the drop from 0.548 (CV) to 0.468 is a different class mix: from the scores of submission 1, BCC is about 13\% of the official lesions, against
+48\% in training, so stack 10 answered BCC too often. Submission 3 estimates the new class mix from the unlabelled predictions and corrects for it. Only
+submission 1 is fully blind: we designed the other two after seeing its result, so 0.504 is not an independent estimate. The final model has not been submitted.
 
 \subsection{Discussion and limitations}
 \begin{itemize}
-\item \textbf{Proposed final models:} our four-pillar Chain-rule + Conic HPool + ExactPB ensemble (CV: AUC 0.952, AP 0.650, macro-F1
-0.612 $\pm$ 0.031 in batch mode and 0.582 $\pm$ 0.044 in strictly single-patient inductive mode), improving substantially over the earlier
-stack 10 baseline (AUC 0.929, AP 0.582, macro-F1 0.548 $\pm$ 0.027). Internal test scores are computed once, in the results section.
-\item \textbf{What helped most:} the skin encoder, then rare-class hyperspherical/multimodal geometry, conic chain-rule pooling and exact
-finite-sample macro-F1 optimization. The type of standard fusion (early vs.\ late) matters much less.
-\item Many variants were compared on the same 5 folds, which makes the best CV score optimistic.
-\item The skin encoder was pretrained on public dermatology data that may contain ISIC images. Part of its advantage could
-come from this, and we cannot measure it.
-\item There is no patient identifier, and some near-duplicate images appear under two lesion IDs, a few across trainval and the
-internal test set. Both can slightly inflate the scores.
+\item \textbf{Proposed final model:} the one-lesion version (CV: AUC 0.952, AP 0.650, macro-F1 0.582 $\pm$ 0.044), because our team contract forbids fitting thresholds
+on test predictions. The batch version (0.612 $\pm$ 0.031) is given for comparison. The internal test score is computed once, in the results section.
+\item \textbf{What helped most:} the skin encoder, then the changes made for rare classes and the tabular branch. Early or late fusion matters less.
+\item Many variants were compared on the same 5 folds, and some settings of the final model were fixed by hand. The best CV scores and the bootstrap gains are therefore optimistic.
+\item The skin encoder may have seen ISIC images during its pretraining, which could explain part of its advantage.
+\item There is no patient identifier, and a few near-duplicate images are in both trainval and the internal test set. Both can slightly inflate the scores.
 \end{itemize}

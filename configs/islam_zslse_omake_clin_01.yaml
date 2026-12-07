@@ -1,0 +1,8 @@
+# Pillar 1: Prompt-debiased multi-subconcept Log-Sum-Exp zero-shot CLIP (clinical images).
+# Preserves individual rare sub-malignancy peaks without mud-averaging text embeddings.
+exp_id: islam_zslse_omake_clin_01
+seed: 42
+family: zs_lse
+embedding: emb_omake_clin
+definitions: configs/islam_class_definitions.yaml
+beta: 1.0
