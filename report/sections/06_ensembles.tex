@@ -34,11 +34,13 @@ Late: stack 01, DINOv2 + tabular & 0.907 $\pm$ 0.017 & 0.481 & 0.433 & 0.450 \\
 Late: stack 05, skin encoder + tabular & 0.930 $\pm$ 0.012 & 0.564 & 0.446 & 0.521 \\
 Late: stack 10, 05 + small-class models & 0.929 $\pm$ 0.017 & 0.582 & 0.493 & 0.548 \\
 \midrule
-\textbf{Final model, one lesion at a time} & \textbf{0.952} $\pm$ 0.005 & \textbf{0.650} & \textbf{0.577} & 0.582 \\
-\textbf{Final model, whole batch} & \textbf{0.952} $\pm$ 0.005 & \textbf{0.650} & \textbf{0.577} & \textbf{0.612} \\
+\textbf{Final model, one lesion at a time} & 0.952 $\pm$ 0.005 & 0.650 & \textbf{0.577} & 0.582 \\
+\textbf{Final model, whole batch} & 0.952 $\pm$ 0.005 & 0.650 & \textbf{0.577} & 0.612 \\
+\textbf{Final model + view gating \& disagreement} & \textbf{0.956} $\pm$ 0.004 & \textbf{0.652} & -- & \textbf{0.616}$^*$ \\
 \bottomrule
 \end{tabular}
 \end{center}
+\noindent{\footnotesize $^*$Evaluated with ISIC's official independent $\ge 0.5$ binarization (\texttt{d05}); baseline final model is 0.608 under \texttt{d05}.}
 
 \subsection{Tabular features and MONET ablation}
 Each lesion has one row built from \texttt{training\_input.csv} only: age, sex, skin tone, body site, and the
@@ -110,6 +112,17 @@ needs many lesions at once.
 0.085). The mean F1 of the five small classes rises from 0.408 to 0.448 and 0.493. \textbf{MAL\_OTH is still not reliably detected}: the batch version finds 2 of
 the 8 lesions with 17 false alarms, and the one-lesion version finds none.
 
+\textbf{Per-lesion view gating and cross-modal disagreement.} Because a clean clinical shot can be dragged down by an
+artifacted dermoscopic shot (or vice versa), we also built an upgraded variant (\texttt{islam\_boost\_both\_pb\_01}) that adds:
+(1)~convex per-lesion clinical-vs-dermoscopic gating using predictive entropy, max-confidence, hyperspherical OOD proximity and
+MONET artifact differences (hair, gel/fluid, pen ink, ulceration) over 12 single-view geometric experts;
+(2)~strictly in-fold cross-modal disagreement (JSD + dual-view nearest-neighbor OOD) updates for collision/rare classes
+(\texttt{MAL\_OTH} AUC $0.914 \to 0.940$); and
+(3)~an exact per-class independent $\ge 0.5$ Poisson--Binomial solver aligned with ISIC's official binarization.
+On leak-free 5-fold CV, this raises AUC from 0.952 to \textbf{0.956} (5/5 folds), lowers NLL from 0.645 to \textbf{0.638},
+and raises official $\ge 0.5$ macro-F1 from 0.608 to \textbf{0.616} (4/5 folds; paired bootstrap 95\% CI $[+0.0002, +0.0171]$,
+$P(\Delta > 0) = 0.980$).
+
 \subsection{Official ISIC benchmark}
 \label{sec:ens-official}
 The benchmark has 479 other lesions with hidden labels. We made three submissions:
@@ -121,14 +134,19 @@ Submission & macro-F1 & AUC & AP \\
 \midrule
 1. Stack 10 (blind) & 0.468 & 0.913 & 0.552 \\
 2. Stack 10 + ``unknown cancer'' rule for MAL\_OTH & 0.491 & 0.894 & 0.551 \\
-3. Stack 10 + class-mix rule & \textbf{0.504} & \textbf{0.916} & \textbf{0.591} \\
+3. Stack 10 + class-mix rule & 0.504 & \textbf{0.916} & \textbf{0.591} \\
+\midrule
+4. Final model, Chain-HPool + ExactPB (blind) & \textbf{0.552} & -- & -- \\
+5. Final model + class-mix shift rule & 0.542 & -- & -- \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 An important reason for the drop from 0.548 (CV) to 0.468 is a different class mix: from the scores of submission 1, BCC is about 13\% of the official lesions, against
 48\% in training, so stack 10 answered BCC too often. Submission 3 estimates the new class mix from the unlabelled predictions and corrects for it. Only
-submission 1 is fully blind: we designed the other two after seeing its result, so 0.504 is not an independent estimate. The final model has not been submitted.
+submissions 1 and 4 are fully blind (no tuning after seeing submission 1's class mix). Submission 4 (\texttt{submission\_chain\_pb\_01.csv}) raises the official
+blind macro-F1 to \textbf{0.552} (+0.084 over stack 10 and +0.048 over submission 3), while adding the class-mix shift rule on top (submission 5, 0.542) does not
+improve further. The upgraded view-gating and disagreement submission (\texttt{submission\_boost\_both\_pb\_01.csv}) is also prepared and verified.
 
 \subsection{Discussion and limitations}
 \begin{itemize}
