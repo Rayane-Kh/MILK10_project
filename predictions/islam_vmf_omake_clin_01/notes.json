@@ -1,0 +1,88 @@
+{
+  "config": {
+    "exp_id": "islam_vmf_omake_clin_01",
+    "seed": 42,
+    "family": "vmf_lda",
+    "embeddings": [
+      "emb_omake_clin"
+    ],
+    "aug_file": "features/aug_omake_rare.npz",
+    "aug_modalities": [
+      "clin"
+    ],
+    "aug_weight": 0.25,
+    "gamma": 0.25,
+    "alpha": 1.0,
+    "tukey_beta": 1.0
+  },
+  "family": "vmf_lda",
+  "calibration": {
+    "fold_cal": [
+      {
+        "scale": 1.2383,
+        "prior_weight": 1.0102
+      },
+      {
+        "scale": 1.2268,
+        "prior_weight": 0.9887
+      },
+      {
+        "scale": 1.2525,
+        "prior_weight": 1.0078
+      },
+      {
+        "scale": 1.2696,
+        "prior_weight": 1.0055
+      },
+      {
+        "scale": 1.2507,
+        "prior_weight": 1.0008
+      }
+    ],
+    "test_cal": {
+      "scale": 1.2474,
+      "prior_weight": 1.0025
+    }
+  },
+  "cv": {
+    "auc": {
+      "mean": 0.8829188942325306,
+      "std": 0.03024474227970431
+    },
+    "ap": {
+      "mean": 0.49693805487386894,
+      "std": 0.046115404528221014
+    },
+    "macro_f1": {
+      "mean": 0.4339240990001826,
+      "std": 0.025527843382227522
+    }
+  },
+  "per_class_auc": {
+    "AKIEC": 0.8654209250596729,
+    "BCC": 0.9089249370032954,
+    "BEN_OTH": 0.8289960778074883,
+    "BKL": 0.7951660897552683,
+    "DF": 0.9302205730777159,
+    "INF": 0.9392457799076113,
+    "MAL_OTH": 0.6213450292397661,
+    "MEL": 0.9177452695080082,
+    "NV": 0.9507366178340794,
+    "SCCKA": 0.9184513022252999,
+    "VASC": 0.9869562754870866
+  },
+  "per_class_ap": {
+    "AKIEC": 0.33383613040234456,
+    "BCC": 0.8738651542058973,
+    "BEN_OTH": 0.2710336294038361,
+    "BKL": 0.4339969661879142,
+    "DF": 0.4475050431105724,
+    "INF": 0.25782229820337105,
+    "MAL_OTH": 0.0034612844150382796,
+    "MEL": 0.5904041671052851,
+    "NV": 0.779525882792098,
+    "SCCKA": 0.6592011119256753,
+    "VASC": 0.6099254398686011
+  },
+  "leakage_checks": "passed: all whiteners, scalers, augmentations, and calibrators fitted inside training folds only"
+}

@@ -1,0 +1,15 @@
+# Idea 1: Per-lesion confidence, OOD & MONET-artifact convex gated fusion of islam_kde_dinov3_clin_01 vs islam_kde_dinov3_derm_01.
+exp_id: islam_gated_kde_dinov3_01
+seed: 42
+clin_model: islam_kde_dinov3_clin_01
+derm_model: islam_kde_dinov3_derm_01
+use_ood: true
+tabular: tab_all
+artifacts:
+- hair
+- gel_water_drop_fluid
+- skin_markings_pen_ink
+- ulceration_crust
+lam_w: 10.0
+lam_b: 20.0
+class_bias: true

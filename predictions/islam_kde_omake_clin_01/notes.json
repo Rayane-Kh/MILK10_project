@@ -1,0 +1,88 @@
+{
+  "config": {
+    "exp_id": "islam_kde_omake_clin_01",
+    "seed": 42,
+    "family": "vmf_kde",
+    "embeddings": [
+      "emb_omake_clin"
+    ],
+    "aug_file": "features/aug_omake_rare.npz",
+    "aug_modalities": [
+      "clin"
+    ],
+    "gamma": 0.15,
+    "alpha": 1.0,
+    "kappa": 18.0,
+    "tukey_beta": 1.0
+  },
+  "family": "vmf_kde",
+  "calibration": {
+    "fold_cal": [
+      {
+        "scale": 1.6724,
+        "prior_weight": 1.0955
+      },
+      {
+        "scale": 1.6426,
+        "prior_weight": 1.0707
+      },
+      {
+        "scale": 1.6871,
+        "prior_weight": 1.0885
+      },
+      {
+        "scale": 1.715,
+        "prior_weight": 1.0918
+      },
+      {
+        "scale": 1.6921,
+        "prior_weight": 1.0823
+      }
+    ],
+    "test_cal": {
+      "scale": 1.6814,
+      "prior_weight": 1.0856
+    }
+  },
+  "cv": {
+    "auc": {
+      "mean": 0.871517825423082,
+      "std": 0.04142062858817666
+    },
+    "ap": {
+      "mean": 0.4674211146182842,
+      "std": 0.047631719332546556
+    },
+    "macro_f1": {
+      "mean": 0.41785494239290727,
+      "std": 0.053725363027529706
+    }
+  },
+  "per_class_auc": {
+    "AKIEC": 0.8350985804125006,
+    "BCC": 0.9027102716934806,
+    "BEN_OTH": 0.8364610931964339,
+    "BKL": 0.7943099402267739,
+    "DF": 0.9300092764378479,
+    "INF": 0.9155010145490653,
+    "MAL_OTH": 0.557270580296896,
+    "MEL": 0.9084475109880561,
+    "NV": 0.9413591920326357,
+    "SCCKA": 0.9120089336142584,
+    "VASC": 0.9886667421839601
+  },
+  "per_class_ap": {
+    "AKIEC": 0.2559221414944288,
+    "BCC": 0.8614427438230696,
+    "BEN_OTH": 0.34388296851559436,
+    "BKL": 0.3840981734641129,
+    "DF": 0.36128082992897836,
+    "INF": 0.172955254758719,
+    "MAL_OTH": 0.0028352641258205043,
+    "MEL": 0.5769111991166734,
+    "NV": 0.7527137218860395,
+    "SCCKA": 0.6262228970632696,
+    "VASC": 0.6332681684962231
+  },
+  "leakage_checks": "passed: all whiteners, scalers, augmentations, and calibrators fitted inside training folds only"
+}

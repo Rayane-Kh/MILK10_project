@@ -1,0 +1,52 @@
+# Idea 1: Per-lesion confidence/artifact gating + view-specific rare-class geometry (raw).
+exp_id: islam_idea1_gated_raw_01
+seed: 42
+base_models:
+- islam_vmf_omake_01
+- islam_vmf_dinov3_01
+- islam_vmf_dinov2_01
+- islam_kde_omake_01
+- islam_kde_omake_tuk_01
+- islam_kde_joint_01
+- islam_wlr_omake_tab_01
+- islam_wlr_all_bal_01
+- islam_omake_lp_clin_01
+- islam_omake_lp_derm_01
+- islam_dinov3b_lp_clin_01
+- islam_dinov3b_lp_derm_01
+- islam_augdef_lp_01
+- islam_tab_xgb_01
+- islam_zs_omake_clin_01
+- islam_zs_omake_derm_01
+- islam_gated_kde_joint_01
+- islam_gated_kde_omake_01
+- islam_gated_kde_dinov3_01
+- islam_gated_vmf_omake_01
+- islam_gated_vmf_dinov3_01
+- islam_gated_vmf_dinov2_01
+- islam_gated_lp_omake_01
+- islam_gated_lp_dinov3_01
+- islam_kde_joint_clin_01
+- islam_kde_joint_derm_01
+- islam_kde_omake_clin_01
+- islam_kde_omake_derm_01
+- islam_kde_dinov3_clin_01
+- islam_kde_dinov3_derm_01
+lam_delta: 20.0
+eta: 0.25
+chain_rule_class: MAL_OTH
+platt_lam: 2.0
+rare_or_experts:
+- exp_id: islam_vmf_dinov3_01
+  weight: 0.4
+  transform: log
+- exp_id: islam_vmf_dinov2_01
+  weight: 0.2
+  transform: log
+- exp_id: islam_wlr_all_bal_01
+  weight: 0.2
+  transform: log
+- exp_id: islam_zslse_omake_clin_01
+  weight: 0.2
+  transform: logit
+decision_mode: raw

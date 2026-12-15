@@ -1,0 +1,102 @@
+{
+  "config": {
+    "exp_id": "islam_gated_vmf_dinov3_01",
+    "seed": 42,
+    "clin_model": "islam_vmf_dinov3_clin_01",
+    "derm_model": "islam_vmf_dinov3_derm_01",
+    "use_ood": true,
+    "tabular": "tab_all",
+    "artifacts": [
+      "hair",
+      "gel_water_drop_fluid",
+      "skin_markings_pen_ink",
+      "ulceration_crust"
+    ],
+    "lam_w": 10.0,
+    "lam_b": 20.0,
+    "class_bias": true
+  },
+  "family": "convex_gated_view_fusion",
+  "gate_features": [
+    "ent_derm_minus_clin",
+    "maxp_clin_minus_derm",
+    "maxcos_clin_minus_derm",
+    "monet_diff_hair",
+    "monet_diff_gel_water_drop_fluid",
+    "monet_diff_skin_markings_pen_ink",
+    "monet_diff_ulceration_crust"
+  ],
+  "mean_fold_gate_weights": {
+    "ent_derm_minus_clin": -0.1754,
+    "maxp_clin_minus_derm": 0.0721,
+    "maxcos_clin_minus_derm": 0.0603,
+    "monet_diff_hair": -0.0301,
+    "monet_diff_gel_water_drop_fluid": 0.1178,
+    "monet_diff_skin_markings_pen_ink": 0.0116,
+    "monet_diff_ulceration_crust": 0.0773
+  },
+  "test_gate_weights": {
+    "ent_derm_minus_clin": -0.1891,
+    "maxp_clin_minus_derm": 0.0815,
+    "maxcos_clin_minus_derm": 0.0622,
+    "monet_diff_hair": -0.0314,
+    "monet_diff_gel_water_drop_fluid": 0.121,
+    "monet_diff_skin_markings_pen_ink": 0.0116,
+    "monet_diff_ulceration_crust": 0.0757
+  },
+  "test_class_gate_bias": {
+    "AKIEC": -0.4267,
+    "BCC": -0.7659,
+    "BEN_OTH": -0.3597,
+    "BKL": -0.4599,
+    "DF": -0.4939,
+    "INF": -0.5024,
+    "MAL_OTH": -0.6276,
+    "MEL": -0.6075,
+    "NV": -0.6602,
+    "SCCKA": -0.562,
+    "VASC": -0.7925
+  },
+  "cv": {
+    "auc": {
+      "mean": 0.9173726330158634,
+      "std": 0.013269462816340739
+    },
+    "ap": {
+      "mean": 0.5141258262301667,
+      "std": 0.030677853783946385
+    },
+    "macro_f1": {
+      "mean": 0.4483370344387301,
+      "std": 0.04677260388222039
+    }
+  },
+  "nll_oof": 0.8547891347214863,
+  "per_class_auc": {
+    "AKIEC": 0.8929831659535474,
+    "BCC": 0.9242933061962914,
+    "BEN_OTH": 0.8817896456565236,
+    "BKL": 0.8113212355446825,
+    "DF": 0.9362914862914863,
+    "INF": 0.9471517074644907,
+    "MAL_OTH": 0.8807354925775979,
+    "MEL": 0.9316351471562533,
+    "NV": 0.9526541364559763,
+    "SCCKA": 0.9383026869600666,
+    "VASC": 0.9855686452197554
+  },
+  "per_class_ap": {
+    "AKIEC": 0.36550662722296096,
+    "BCC": 0.9010432436333469,
+    "BEN_OTH": 0.25820618533847495,
+    "BKL": 0.46154078840055984,
+    "DF": 0.4528294580230594,
+    "INF": 0.1850786671286019,
+    "MAL_OTH": 0.02675895383283855,
+    "MEL": 0.6169216657790272,
+    "NV": 0.7927926216275271,
+    "SCCKA": 0.7132539576994491,
+    "VASC": 0.6625431297721576
+  },
+  "leakage_checks": "passed: all imputers, scalers, and gate weights fitted inside training folds only"
+}

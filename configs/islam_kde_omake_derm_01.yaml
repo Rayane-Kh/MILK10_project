@@ -1,0 +1,13 @@
+# Idea 1: Single-view (derm) whitened vMF-KDE on MAGEN-O-MAKE + rare trainval views.
+exp_id: islam_kde_omake_derm_01
+seed: 42
+family: vmf_kde
+embeddings:
+- emb_omake_derm
+aug_file: features/aug_omake_rare.npz
+aug_modalities:
+- derm
+gamma: 0.15
+alpha: 1.0
+kappa: 18.0
+tukey_beta: 1.0

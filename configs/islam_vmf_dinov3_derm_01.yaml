@@ -1,0 +1,9 @@
+# Idea 1: Single-view (derm) spectral-power whitened vMF-LDA on DINOv3.
+exp_id: islam_vmf_dinov3_derm_01
+seed: 42
+family: vmf_lda
+embeddings:
+- emb_dinov3b_derm
+gamma: 0.2
+alpha: 0.8
+tukey_beta: 1.0

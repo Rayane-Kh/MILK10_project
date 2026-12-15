@@ -1,0 +1,26 @@
+# Idea 1: Single-view (clin) multi-encoder multiscale whitened vMF-KDE + tabular.
+exp_id: islam_kde_joint_clin_01
+seed: 42
+family: joint_vmf_kde
+blocks:
+- embeddings:
+  - emb_omake_clin
+  gamma: 0.2
+  alpha: 0.75
+  weight: 1.0
+- embeddings:
+  - emb_dinov3b_clin
+  gamma: 0.25
+  alpha: 0.75
+  weight: 0.7
+- embeddings:
+  - emb_dinov2s_clin
+  gamma: 0.3
+  alpha: 0.75
+  weight: 0.4
+tabular:
+- tab_all
+tab_weight: 0.25
+kappas:
+- 12.0
+- 25.0

@@ -1,0 +1,175 @@
+{
+  "config": {
+    "exp_id": "islam_idea1_gated_raw_01",
+    "seed": 42,
+    "base_models": [
+      "islam_vmf_omake_01",
+      "islam_vmf_dinov3_01",
+      "islam_vmf_dinov2_01",
+      "islam_kde_omake_01",
+      "islam_kde_omake_tuk_01",
+      "islam_kde_joint_01",
+      "islam_wlr_omake_tab_01",
+      "islam_wlr_all_bal_01",
+      "islam_omake_lp_clin_01",
+      "islam_omake_lp_derm_01",
+      "islam_dinov3b_lp_clin_01",
+      "islam_dinov3b_lp_derm_01",
+      "islam_augdef_lp_01",
+      "islam_tab_xgb_01",
+      "islam_zs_omake_clin_01",
+      "islam_zs_omake_derm_01",
+      "islam_gated_kde_joint_01",
+      "islam_gated_kde_omake_01",
+      "islam_gated_kde_dinov3_01",
+      "islam_gated_vmf_omake_01",
+      "islam_gated_vmf_dinov3_01",
+      "islam_gated_vmf_dinov2_01",
+      "islam_gated_lp_omake_01",
+      "islam_gated_lp_dinov3_01",
+      "islam_kde_joint_clin_01",
+      "islam_kde_joint_derm_01",
+      "islam_kde_omake_clin_01",
+      "islam_kde_omake_derm_01",
+      "islam_kde_dinov3_clin_01",
+      "islam_kde_dinov3_derm_01"
+    ],
+    "lam_delta": 20.0,
+    "eta": 0.25,
+    "chain_rule_class": "MAL_OTH",
+    "platt_lam": 2.0,
+    "rare_or_experts": [
+      {
+        "exp_id": "islam_vmf_dinov3_01",
+        "weight": 0.4,
+        "transform": "log"
+      },
+      {
+        "exp_id": "islam_vmf_dinov2_01",
+        "weight": 0.2,
+        "transform": "log"
+      },
+      {
+        "exp_id": "islam_wlr_all_bal_01",
+        "weight": 0.2,
+        "transform": "log"
+      },
+      {
+        "exp_id": "islam_zslse_omake_clin_01",
+        "weight": 0.2,
+        "transform": "logit"
+      }
+    ],
+    "decision_mode": "raw"
+  },
+  "global_alpha": {
+    "islam_vmf_omake_01": 0.0016,
+    "islam_vmf_dinov3_01": 0.0145,
+    "islam_vmf_dinov2_01": 0.0178,
+    "islam_kde_omake_01": 0.0035,
+    "islam_kde_omake_tuk_01": 0.0475,
+    "islam_kde_joint_01": 0.0252,
+    "islam_wlr_omake_tab_01": 0.1999,
+    "islam_wlr_all_bal_01": 0.038,
+    "islam_omake_lp_clin_01": 0.0481,
+    "islam_omake_lp_derm_01": 0.0453,
+    "islam_dinov3b_lp_clin_01": 0.0451,
+    "islam_dinov3b_lp_derm_01": 0.1151,
+    "islam_augdef_lp_01": 0.0731,
+    "islam_tab_xgb_01": 0.0635,
+    "islam_zs_omake_clin_01": 0.0417,
+    "islam_zs_omake_derm_01": 0.0765,
+    "islam_gated_kde_joint_01": 0.0357,
+    "islam_gated_kde_omake_01": 0.0321,
+    "islam_gated_kde_dinov3_01": 0.0199,
+    "islam_gated_vmf_omake_01": 0.0,
+    "islam_gated_vmf_dinov3_01": 0.0024,
+    "islam_gated_vmf_dinov2_01": 0.0196,
+    "islam_gated_lp_omake_01": 0.0082,
+    "islam_gated_lp_dinov3_01": 0.0123,
+    "islam_kde_joint_clin_01": 0.047,
+    "islam_kde_joint_derm_01": 0.0732,
+    "islam_kde_omake_clin_01": 0.0001,
+    "islam_kde_omake_derm_01": 0.186,
+    "islam_kde_dinov3_clin_01": 0.0671,
+    "islam_kde_dinov3_derm_01": 0.005
+  },
+  "calibration": {
+    "type": "decoupled_chain_rule",
+    "chain_rule_class": "MAL_OTH",
+    "cond_fold_temperatures": [
+      1.0179,
+      1.0289,
+      1.0242,
+      1.0359,
+      1.019
+    ],
+    "cond_test_temperature": 1.0252,
+    "nll_cal_oof": 0.6389716696935349,
+    "ece_cal_oof": 0.011759916309149805
+  },
+  "disagreement_updates": null,
+  "decision_rule": {
+    "mode": "raw",
+    "macro_f1_after": 0.5830917731723075,
+    "auc_invariance_err": 0.0
+  },
+  "cv": {
+    "auc": {
+      "mean": 0.9535597444984726,
+      "std": 0.0044006671224703555
+    },
+    "ap": {
+      "mean": 0.6558554258340152,
+      "std": 0.021103223033452488
+    },
+    "macro_f1": {
+      "mean": 0.5830917731723075,
+      "std": 0.05007672429014256
+    }
+  },
+  "official_d05_cv": {
+    "mean": 0.5571894433205208,
+    "std": 0.05422748355005839
+  },
+  "per_class_f1_pooled": {
+    "AKIEC": 0.5361702127659574,
+    "BCC": 0.8985378821444395,
+    "BEN_OTH": 0.4,
+    "BKL": 0.5830258302583026,
+    "DF": 0.6133333333333333,
+    "INF": 0.47761194029850745,
+    "MAL_OTH": 0.0,
+    "MEL": 0.6581920903954802,
+    "NV": 0.8137404580152672,
+    "SCCKA": 0.7038413878562577,
+    "VASC": 0.7654320987654321
+  },
+  "per_class_auc_cal": {
+    "AKIEC": 0.9348973921268686,
+    "BCC": 0.9622879918588875,
+    "BEN_OTH": 0.9352134566080683,
+    "BKL": 0.8924759692545263,
+    "DF": 0.9735209235209235,
+    "INF": 0.9673617407071622,
+    "MAL_OTH": 0.9143049932523617,
+    "MEL": 0.9584964786270846,
+    "NV": 0.9708499182453301,
+    "SCCKA": 0.9618498082146032,
+    "VASC": 0.9980006796556412
+  },
+  "per_class_ap_cal": {
+    "AKIEC": 0.5518623371893997,
+    "BCC": 0.9488745753448712,
+    "BEN_OTH": 0.3724879307314608,
+    "BKL": 0.6232155943041073,
+    "DF": 0.6516410929843504,
+    "INF": 0.41603751735596084,
+    "MAL_OTH": 0.02262666526003626,
+    "MEL": 0.7461964181827251,
+    "NV": 0.8762281316336545,
+    "SCCKA": 0.780054348026783,
+    "VASC": 0.8722818688248639
+  },
+  "leakage_checks": "passed: OOF sets == trainval, test sets == test, no overlap, nested folds only, zero-label PB decision"
+}

@@ -39,8 +39,8 @@ from __future__ import annotations
 import argparse
 
 import numpy as np
-from scipy.optimize import minimize
-from scipy.special import expit, log_softmax, softmax
+from scipy.optimize import brentq, minimize, minimize_scalar
+from scipy.special import expit, log_softmax, rel_entr, softmax
 from sklearn.metrics import average_precision_score, f1_score, roc_auc_score
 
 from src.common.classes import CLASSES
@@ -54,6 +54,7 @@ from src.ens.common import (
     trainval_and_test,
     write_predictions,
 )
+from src.ens.view_gating import load_max_cos
 
 K = len(CLASSES)
 EPS = 1e-6
@@ -263,6 +264,110 @@ def solve_exact_pb_macro_f1(P: np.ndarray, max_iter: int = 60, damping: float = 
     return best_ad[0], best_ad[1], best_ef1
 
 
+def solve_exact_indep_pb_macro_f1(P: np.ndarray):
+    """Exact deterministic finite-sample Bayes-Optimal Independent (>= 0.5) Macro-F1 solver.
+
+    Directly aligns with ISIC MILK10k's official per-class independent >= 0.5 Dice/F1
+    evaluation. Because classes decouple under independent thresholding, for each class c
+    the exact Bayes-optimal thresholdable decision set maximizing finite-sample E[F1_c]
+    is a top-k prefix of P[:, c] at a tie-free cutpoint (k == N or p_s[k-1] > p_s[k]).
+
+    Takes ONLY a calibrated posterior matrix P (N, C) (ZERO labels required).
+    Returns (a, d, expected_macro_f1) with a_c > 0 such that:
+      apply_exact_monotone(P, a, d)[:, c] >= 0.5  <=>  P[:, c] >= d_c / a_c.
+    """
+    P = np.asarray(P, dtype=np.float64)
+    if P.ndim != 2 or P.shape[0] == 0:
+        raise ValueError(f"Expected non-empty 2D probability matrix, got shape {P.shape}")
+    Ns, Ks = P.shape
+    a = np.ones(Ks, dtype=np.float64)
+    d = np.zeros(Ks, dtype=np.float64)
+    ef1s = np.zeros(Ks, dtype=np.float64)
+
+    for c in range(Ks):
+        p = np.clip(P[:, c], 0.0, 1.0)
+        if float(p.max()) <= 1e-12:
+            a[c] = 1.0
+            d[c] = 1.0
+            ef1s[c] = 0.0
+            continue
+
+        order = np.argsort(-p, kind="mergesort")
+        p_s = p[order]
+        # Valid tie-free prefix lengths so a scalar threshold exactly realizes the selected mask
+        valid_ks = np.flatnonzero(p_s[:-1] > p_s[1:]) + 1
+        valid_ks = np.append(valid_ks, Ns)
+
+        def _snap_valid(k_raw: int) -> int:
+            idx = int(np.searchsorted(valid_ks, k_raw, side="left"))
+            return int(valid_ks[min(idx, len(valid_ks) - 1)])
+
+        # Fixed-point initialization from leave-one-out exact PB marginal condition
+        k_fp = _snap_valid(max(1, min(Ns, int(round(float(p.sum()))))))
+        seen = set()
+        for _ in range(20):
+            if k_fp in seen:
+                break
+            seen.add(k_fp)
+            mask = np.zeros(Ns, dtype=bool)
+            mask[order[:k_fp]] = True
+            _, ac, dc = exact_pb_class_gains(p, mask)
+            thresh = dc / max(ac, 1e-12)
+            k_new = _snap_valid(max(1, min(Ns, int(np.sum(p_s >= thresh)))))
+            if k_new == k_fp:
+                break
+            k_fp = k_new
+
+        cache: dict[int, tuple[float, float]] = {}
+
+        def _eval_k(kc: int) -> tuple[float, float]:
+            if kc not in cache:
+                m = np.zeros(Ns, dtype=bool)
+                m[order[:kc]] = True
+                e_val, a_val, _ = exact_pb_class_gains(p, m)
+                cache[kc] = (e_val, a_val)
+            return cache[kc]
+
+        # Coarse scan + adaptive expansion + local exact window over valid tie-free cutpoints
+        max_k = min(Ns, max(32, int(np.sum(p_s > 1e-4)) + 8, k_fp + 16))
+        best_k = k_fp
+        best_e, best_ac = _eval_k(k_fp)
+
+        while True:
+            sub_valid = valid_ks[valid_ks <= max_k]
+            if len(sub_valid) == 0:
+                sub_valid = valid_ks[:1]
+            step = max(1, len(sub_valid) // 24)
+            cand_idx = set(range(min(16, len(sub_valid)))) | set(range(0, len(sub_valid), step)) | {len(sub_valid) - 1}
+            cands = sorted({int(sub_valid[i]) for i in cand_idx} | {k_fp})
+            for kc in cands:
+                e_val, a_val = _eval_k(kc)
+                if e_val > best_e + 1e-14:
+                    best_e, best_k, best_ac = e_val, kc, a_val
+
+            pos = int(np.searchsorted(valid_ks, best_k))
+            win = max(8, step)
+            for idx in range(max(0, pos - win), min(len(valid_ks), pos + win + 1)):
+                kc = int(valid_ks[idx])
+                e_val, a_val = _eval_k(kc)
+                if e_val > best_e + 1e-14:
+                    best_e, best_k, best_ac = e_val, kc, a_val
+
+            if best_k < max_k or max_k >= Ns:
+                break
+            max_k = min(Ns, max_k * 2)
+
+        if best_k >= Ns:
+            tc = 0.0
+        else:
+            tc = 0.5 * (float(p_s[best_k - 1]) + float(p_s[best_k]))
+        a[c] = max(float(best_ac), 1.0)
+        d[c] = a[c] * tc
+        ef1s[c] = best_e
+
+    return a, d, float(ef1s.mean())
+
+
 def apply_exact_monotone(P: np.ndarray, a: np.ndarray, d: np.ndarray) -> np.ndarray:
     """Zero-saturation strictly monotone per-class transformation:
       v_c(x) = sigmoid(arcsinh(a_c * P_c(x) - d_c))
@@ -276,6 +381,268 @@ def apply_exact_monotone(P: np.ndarray, a: np.ndarray, d: np.ndarray) -> np.ndar
     """
     Z = P * a[None, :] - d[None, :]
     return expit(np.arcsinh(Z))
+
+
+# ============================== Idea 2: Cross-Modal Disagreement Rare-Class Updates ==============================
+
+def jensen_shannon_divergence(p: np.ndarray, q: np.ndarray) -> np.ndarray:
+    """Symmetric Jensen-Shannon divergence (nats) between paired clinical and dermoscopic posteriors."""
+    p = np.clip(np.asarray(p, dtype=np.float64), EPS, 1.0)
+    p = p / np.maximum(p.sum(axis=1, keepdims=True), EPS)
+    q = np.clip(np.asarray(q, dtype=np.float64), EPS, 1.0)
+    q = q / np.maximum(q.sum(axis=1, keepdims=True), EPS)
+    m = 0.5 * (p + q)
+    return 0.5 * np.sum(rel_entr(p, m) + rel_entr(q, m), axis=1)
+
+
+def _solve_prior_preserving_c0(s_tr: np.ndarray, target: float) -> float:
+    """Solve mean(expit(s_tr - c0)) == target with mathematically guaranteed brentq bounds."""
+    t = float(np.clip(target, 1e-7, 1.0 - 1e-7))
+    lt = float(np.log(t / (1.0 - t)))
+    lo = float(np.min(s_tr)) - lt - 1.0
+    hi = float(np.max(s_tr)) - lt + 1.0
+    return float(brentq(lambda c: float(expit(s_tr - c).mean()) - t, lo, hi))
+
+
+def _standardize_composite_fold(
+    raw_tr_list: list[np.ndarray],
+    raw_ev_list: list[np.ndarray],
+    positive_only: bool = True,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Standardize a composite disagreement/OOD signal strictly from training rows (zero leakage)."""
+    acc_tr = np.zeros(len(raw_tr_list[0]), dtype=np.float64)
+    acc_ev = np.zeros(len(raw_ev_list[0]), dtype=np.float64)
+    for s_tr, s_ev in zip(raw_tr_list, raw_ev_list):
+        mu = float(np.mean(s_tr))
+        sd = max(float(np.std(s_tr)), 1e-6)
+        acc_tr += (s_tr - mu) / sd
+        acc_ev += (s_ev - mu) / sd
+    z_tr = acc_tr / len(raw_tr_list)
+    z_ev = acc_ev / len(raw_ev_list)
+    mu2 = float(np.mean(z_tr))
+    sd2 = max(float(np.std(z_tr)), 1e-6)
+    zt = np.clip((z_tr - mu2) / sd2, -4.0, 4.0)
+    ze = np.clip((z_ev - mu2) / sd2, -4.0, 4.0)
+    if positive_only:
+        zt = np.maximum(zt, 0.0)
+        ze = np.maximum(ze, 0.0)
+    return zt, ze
+
+
+def _fit_infold_gamma(
+    lp_tr: np.ndarray,
+    z_tr: np.ndarray,
+    y_bin_tr: np.ndarray,
+    target: float,
+    gamma_lam: float = 5.0,
+    gamma_max: float = 1.5,
+) -> float:
+    """Fit non-negative disagreement scale gamma >= 0 strictly on training rows via L2-regularized BCE."""
+    def obj(g_val: float) -> float:
+        s_tr = lp_tr + g_val * z_tr
+        c0 = _solve_prior_preserving_c0(s_tr, target)
+        lin = np.clip(s_tr - c0, -30.0, 30.0)
+        bce = float(np.sum(np.logaddexp(0.0, lin) - y_bin_tr * lin))
+        return bce + 0.5 * gamma_lam * (g_val ** 2)
+
+    res = minimize_scalar(obj, bounds=(0.0, float(gamma_max)), method="bounded")
+    return float(res.x)
+
+
+def _prior_preserving_disagreement_shift(
+    p_oof: np.ndarray,
+    p_te: np.ndarray,
+    raw_signals_oof: np.ndarray | list[np.ndarray],
+    raw_signals_te: np.ndarray | list[np.ndarray],
+    folds: np.ndarray,
+    gamma: float | str = 0.20,
+    positive_only: bool = True,
+    y_bin: np.ndarray | None = None,
+    gamma_lam: float = 5.0,
+    gamma_max: float = 1.5,
+) -> tuple[np.ndarray, np.ndarray, dict]:
+    """Strictly leak-free, exact prior-preserving Bayesian log-odds disagreement boost.
+
+    Accepts either a single signal array or a list of raw signal arrays; all signal
+    standardizers, optional in-fold auto-fitted gamma, and prior-preserving intercepts c0
+    are computed strictly inside each training fold (folds != k) with zero cross-fold leakage.
+    """
+    sig_oof = [np.asarray(raw_signals_oof, dtype=np.float64)] if isinstance(raw_signals_oof, np.ndarray) else [
+        np.asarray(s, dtype=np.float64) for s in raw_signals_oof
+    ]
+    sig_te = [np.asarray(raw_signals_te, dtype=np.float64)] if isinstance(raw_signals_te, np.ndarray) else [
+        np.asarray(s, dtype=np.float64) for s in raw_signals_te
+    ]
+    auto_gamma = isinstance(gamma, str) and gamma == "auto"
+    if auto_gamma and y_bin is None:
+        raise ValueError("gamma='auto' requires binary target array y_bin")
+
+    lp_oof = st._logit(p_oof)
+    lp_te = st._logit(p_te)
+    out_oof = np.zeros_like(p_oof, dtype=np.float64)
+    fold_c0 = []
+    fold_gammas = []
+
+    for k in range(5):
+        tr, va = folds != k, folds == k
+        zt, zv = _standardize_composite_fold(
+            [s[tr] for s in sig_oof], [s[va] for s in sig_oof], positive_only=positive_only
+        )
+        target = float(p_oof[tr].mean())
+        gk = (
+            _fit_infold_gamma(lp_oof[tr], zt, y_bin[tr], target, gamma_lam=gamma_lam, gamma_max=gamma_max)
+            if auto_gamma
+            else float(gamma)
+        )
+        c0 = _solve_prior_preserving_c0(lp_oof[tr] + gk * zt, target)
+        out_oof[va] = expit(lp_oof[va] + gk * zv - c0)
+        fold_c0.append(round(c0, 5))
+        fold_gammas.append(round(gk, 4))
+
+    zt_all, ze_te = _standardize_composite_fold(sig_oof, sig_te, positive_only=positive_only)
+    target_all = float(p_oof.mean())
+    g_all = (
+        _fit_infold_gamma(lp_oof, zt_all, y_bin, target_all, gamma_lam=gamma_lam, gamma_max=gamma_max)
+        if auto_gamma
+        else float(gamma)
+    )
+    c0_all = _solve_prior_preserving_c0(lp_oof + g_all * zt_all, target_all)
+    out_te = expit(lp_te + g_all * ze_te - c0_all)
+    return (
+        np.clip(out_oof, 1e-7, 0.99),
+        np.clip(out_te, 1e-7, 0.99),
+        {
+            "fold_gamma": fold_gammas,
+            "test_gamma": round(g_all, 4),
+            "fold_c0": fold_c0,
+            "test_c0": round(c0_all, 5),
+        },
+    )
+
+
+def _renormalize_simplex_fixed(arr: np.ndarray, fixed_cols: list[int]) -> np.ndarray:
+    """Renormalize non-fixed columns onto the simplex; safely cap fixed_cols if sum >= 1."""
+    if not fixed_cols:
+        return arr
+    n_cols = arr.shape[1]
+    rem_cols = [c for c in range(n_cols) if c not in fixed_cols]
+    fsum = arr[:, fixed_cols].sum(axis=1)
+    max_fixed = 1.0 - 1e-6 if rem_cols else 1.0
+    over = fsum > max_fixed
+    if np.any(over):
+        scale = (max_fixed / fsum[over])[:, None]
+        for ci in fixed_cols:
+            arr[over, ci] *= scale[:, 0]
+    if rem_cols:
+        rem_mass = np.maximum(1.0 - arr[:, fixed_cols].sum(axis=1), 1e-6)
+        old_sum = arr[:, rem_cols].sum(axis=1)
+        zero_rem = old_sum <= 1e-12
+        if np.any(~zero_rem):
+            for ci in rem_cols:
+                arr[~zero_rem, ci] *= rem_mass[~zero_rem] / old_sum[~zero_rem]
+        if np.any(zero_rem):
+            for ci in rem_cols:
+                arr[zero_rem, ci] = rem_mass[zero_rem] / len(rem_cols)
+    return arr
+
+
+def apply_disagreement_updates(
+    cal_oof: np.ndarray,
+    cal_test: np.ndarray,
+    y: np.ndarray,
+    folds: np.ndarray,
+    specs: list[dict],
+    repo_root: str,
+    tv_ids: list[str],
+    te_ids: list[str],
+) -> tuple[np.ndarray, np.ndarray, list[dict]]:
+    """Apply cross-modal disagreement / OOD updates to targeted collision/rare classes."""
+    P_oof = cal_oof.copy()
+    P_te = cal_test.copy()
+    fixed_cols: list[int] = []
+    infos: list[dict] = []
+
+    for spec in specs:
+        cls_name = spec["class"]
+        c_idx = CLASSES.index(cls_name)
+        if c_idx in fixed_cols:
+            raise ValueError(f"Duplicate disagreement_updates entry for class {cls_name}")
+        mode = spec.get("mode", "relu_shift")
+        raw_oof: list[np.ndarray] = []
+        raw_te: list[np.ndarray] = []
+
+        for clin_id, derm_id in spec.get("jsd_pairs", []):
+            (pc_oof, pd_oof), (pc_te, pd_te) = st.load_base_models(repo_root, [clin_id, derm_id], tv_ids, te_ids)
+            raw_oof.append(jensen_shannon_divergence(pc_oof, pd_oof))
+            raw_te.append(jensen_shannon_divergence(pc_te, pd_te))
+
+        for clin_id, derm_id in spec.get("ood_pairs", []):
+            c_mc = load_max_cos(repo_root, clin_id, tv_ids, te_ids)
+            d_mc = load_max_cos(repo_root, derm_id, tv_ids, te_ids)
+            if c_mc is None or d_mc is None:
+                raise FileNotFoundError(f"Missing max_cos.npz for OOD pair ({clin_id}, {derm_id})")
+            raw_oof.append(1.0 - 0.5 * (c_mc[0] + d_mc[0]))
+            raw_te.append(1.0 - 0.5 * (c_mc[1] + d_mc[1]))
+
+        for clin_id, derm_id in spec.get("ood_min_pairs", []):
+            c_mc = load_max_cos(repo_root, clin_id, tv_ids, te_ids)
+            d_mc = load_max_cos(repo_root, derm_id, tv_ids, te_ids)
+            if c_mc is None or d_mc is None:
+                raise FileNotFoundError(f"Missing max_cos.npz for OOD-min pair ({clin_id}, {derm_id})")
+            raw_oof.append(1.0 - np.maximum(c_mc[0], d_mc[0]))
+            raw_te.append(1.0 - np.maximum(c_mc[1], d_mc[1]))
+
+        if not raw_oof:
+            raise ValueError(
+                f"disagreement_updates for {cls_name} requires at least one jsd_pair, ood_pair, or ood_min_pair"
+            )
+
+        if mode in ("relu_shift", "logit_shift"):
+            gamma_spec = spec.get("gamma", "auto")
+            gamma_lam = float(spec.get("gamma_lam", 5.0))
+            gamma_max = float(spec.get("gamma_max", 1.5))
+            p_new_oof, p_new_te, meta = _prior_preserving_disagreement_shift(
+                P_oof[:, c_idx],
+                P_te[:, c_idx],
+                raw_oof,
+                raw_te,
+                folds,
+                gamma=gamma_spec,
+                positive_only=(mode == "relu_shift"),
+                y_bin=(y == c_idx).astype(np.float64),
+                gamma_lam=gamma_lam,
+                gamma_max=gamma_max,
+            )
+        elif mode == "linear_or":
+            w_or = float(spec.get("weight", 0.10))
+            platt_lam = float(spec.get("platt_lam", 2.0))
+            pm_oof = np.zeros(len(y), dtype=np.float64)
+            for k in range(5):
+                tr, va = folds != k, folds == k
+                z_tr, z_va = _standardize_composite_fold(
+                    [s[tr] for s in raw_oof], [s[va] for s in raw_oof], positive_only=False
+                )
+                pars = fit_binary_platt(z_tr, (y[tr] == c_idx).astype(np.float64), lam_s=platt_lam)
+                pm_oof[va] = apply_binary_platt(z_va, pars)
+            z_all, z_te = _standardize_composite_fold(raw_oof, raw_te, positive_only=False)
+            pars_all = fit_binary_platt(z_all, (y == c_idx).astype(np.float64), lam_s=platt_lam)
+            pm_te = apply_binary_platt(z_te, pars_all)
+            p_new_oof = np.clip((1.0 - w_or) * P_oof[:, c_idx] + w_or * pm_oof, 1e-7, 0.99)
+            p_new_te = np.clip((1.0 - w_or) * P_te[:, c_idx] + w_or * pm_te, 1e-7, 0.99)
+            meta = {"weight": w_or, "platt_lam": platt_lam}
+        else:
+            raise ValueError(f"Unknown disagreement update mode: {mode}")
+
+        P_oof[:, c_idx] = p_new_oof
+        P_te[:, c_idx] = p_new_te
+        fixed_cols.append(c_idx)
+        infos.append({"class": cls_name, "mode": mode, "n_signals": len(raw_oof), **meta})
+
+    # Re-normalize remaining classes proportionally so every row lies strictly on the simplex
+    _renormalize_simplex_fixed(P_oof, fixed_cols)
+    _renormalize_simplex_fixed(P_te, fixed_cols)
+
+    return P_oof, P_te, infos
 
 
 # ============================== MILK10k Contract Runner ==============================
@@ -414,6 +781,16 @@ def run(config_path: str, repo_root: str = "."):
             "ece_cal_oof": st.ece(y, cal_oof),
         }
 
+    # Optional Idea 2: Cross-Modal Disagreement & OOD updates for heterogeneous/collision rare classes
+    dis_specs = cfg.get("disagreement_updates")
+    dis_info = None
+    if dis_specs:
+        cal_oof, cal_test, dis_info = apply_disagreement_updates(
+            cal_oof, cal_test, y, folds, dis_specs, repo_root, tv_ids, te_ids
+        )
+        calib_info["nll_after_disagreement_oof"] = st.nll(y, cal_oof)
+        calib_info["ece_after_disagreement_oof"] = st.ece(y, cal_oof)
+
     # (5) Exact Finite-Sample Poisson-Binomial Bayes Macro-F1 Decision Transform (zero-saturation monotone)
     decision_mode = cfg.get("decision_mode", "exact_pb_batch")
     before_scores = cv_scores(y, cal_oof, folds)
@@ -455,6 +832,40 @@ def run(config_path: str, repo_root: str = "."):
             "test_thresholds": dict(zip(CLASSES, np.round(d_te / np.maximum(a_te, 1e-9), 4).tolist())),
             "fold_summary": fold_ad,
         }
+    elif decision_mode == "exact_indep_pb_batch":
+        # Uses ZERO labels: solves exact per-class independent >= 0.5 finite-sample E[F1] on evaluation batch!
+        final_oof = np.zeros_like(cal_oof)
+        fold_ad = []
+        for k in range(5):
+            va = folds == k
+            ak, dk, ef1k = solve_exact_indep_pb_macro_f1(cal_oof[va])
+            final_oof[va] = apply_exact_monotone(cal_oof[va], ak, dk)
+            fold_ad.append({"ef1_batch": round(ef1k, 4), "thresh": np.round(dk / np.maximum(ak, 1e-9), 4).tolist()})
+        a_te, d_te, ef1_te = solve_exact_indep_pb_macro_f1(cal_test)
+        final_test = apply_exact_monotone(cal_test, a_te, d_te)
+        dec_info = {
+            "mode": "exact_indep_pb_batch",
+            "macro_f1_before": before_scores["macro_f1"][0],
+            "test_expected_macro_f1": round(ef1_te, 4),
+            "test_thresholds": dict(zip(CLASSES, np.round(d_te / np.maximum(a_te, 1e-9), 4).tolist())),
+            "fold_summary": fold_ad,
+        }
+    elif decision_mode == "exact_indep_pb_inductive":
+        final_oof = np.zeros_like(cal_oof)
+        fold_ad = []
+        for k in range(5):
+            tr, va = folds != k, folds == k
+            ak, dk, ef1k = solve_exact_indep_pb_macro_f1(cal_oof[tr])
+            final_oof[va] = apply_exact_monotone(cal_oof[va], ak, dk)
+            fold_ad.append({"ef1_tr": round(ef1k, 4), "thresh": np.round(dk / np.maximum(ak, 1e-9), 4).tolist()})
+        a_te, d_te, ef1_te = solve_exact_indep_pb_macro_f1(cal_oof)
+        final_test = apply_exact_monotone(cal_test, a_te, d_te)
+        dec_info = {
+            "mode": "exact_indep_pb_inductive",
+            "macro_f1_before": before_scores["macro_f1"][0],
+            "test_thresholds": dict(zip(CLASSES, np.round(d_te / np.maximum(a_te, 1e-9), 4).tolist())),
+            "fold_summary": fold_ad,
+        }
     else:
         raise ValueError(f"Unknown decision_mode: {decision_mode}")
 
@@ -491,6 +902,7 @@ def run(config_path: str, repo_root: str = "."):
         "config": cfg,
         "global_alpha": dict(zip(base_ids, np.round(alpha_final, 4).tolist())),
         "calibration": calib_info,
+        "disagreement_updates": dis_info,
         "decision_rule": {**dec_info, "macro_f1_after": after_scores["macro_f1"][0], "auc_invariance_err": auc_diff},
         "cv": {k: {"mean": m, "std": s} for k, (m, s) in after_scores.items()},
         "official_d05_cv": {"mean": float(np.mean(dice_05_folds)), "std": float(np.std(dice_05_folds, ddof=1))},

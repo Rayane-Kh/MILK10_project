@@ -1,0 +1,111 @@
+{
+  "config": {
+    "exp_id": "islam_kde_joint_clin_01",
+    "seed": 42,
+    "family": "joint_vmf_kde",
+    "blocks": [
+      {
+        "embeddings": [
+          "emb_omake_clin"
+        ],
+        "gamma": 0.2,
+        "alpha": 0.75,
+        "weight": 1.0
+      },
+      {
+        "embeddings": [
+          "emb_dinov3b_clin"
+        ],
+        "gamma": 0.25,
+        "alpha": 0.75,
+        "weight": 0.7
+      },
+      {
+        "embeddings": [
+          "emb_dinov2s_clin"
+        ],
+        "gamma": 0.3,
+        "alpha": 0.75,
+        "weight": 0.4
+      }
+    ],
+    "tabular": [
+      "tab_all"
+    ],
+    "tab_weight": 0.25,
+    "kappas": [
+      12.0,
+      25.0
+    ]
+  },
+  "family": "joint_vmf_kde",
+  "calibration": {
+    "fold_cal": [
+      {
+        "scale": 1.5698,
+        "prior_weight": 1.0164
+      },
+      {
+        "scale": 1.5307,
+        "prior_weight": 0.9898
+      },
+      {
+        "scale": 1.5872,
+        "prior_weight": 1.0127
+      },
+      {
+        "scale": 1.5936,
+        "prior_weight": 1.0088
+      },
+      {
+        "scale": 1.5762,
+        "prior_weight": 1.0048
+      }
+    ],
+    "test_cal": {
+      "scale": 1.571,
+      "prior_weight": 1.0063
+    }
+  },
+  "cv": {
+    "auc": {
+      "mean": 0.9096919470087098,
+      "std": 0.021379822693251345
+    },
+    "ap": {
+      "mean": 0.5007894208064194,
+      "std": 0.041845789398120545
+    },
+    "macro_f1": {
+      "mean": 0.43350367055814,
+      "std": 0.041469514644441915
+    }
+  },
+  "per_class_auc": {
+    "AKIEC": 0.862361532947584,
+    "BCC": 0.9070354396846934,
+    "BEN_OTH": 0.9116252317520146,
+    "BKL": 0.8096051410179668,
+    "DF": 0.9284528963100391,
+    "INF": 0.9390515045546778,
+    "MAL_OTH": 0.8049089068825911,
+    "MEL": 0.9308751386133725,
+    "NV": 0.9546596032833997,
+    "SCCKA": 0.9240722596297879,
+    "VASC": 0.9936338921613049
+  },
+  "per_class_ap": {
+    "AKIEC": 0.3084224085280408,
+    "BCC": 0.8744649964408282,
+    "BEN_OTH": 0.39837696902263503,
+    "BKL": 0.40368947352499646,
+    "DF": 0.38677147714813653,
+    "INF": 0.19735730449113728,
+    "MAL_OTH": 0.006942649012304214,
+    "MEL": 0.6345909987331012,
+    "NV": 0.8063837415865286,
+    "SCCKA": 0.6533339058701374,
+    "VASC": 0.6856833000194921
+  },
+  "leakage_checks": "passed: all whiteners, scalers, augmentations, and calibrators fitted inside training folds only"
+}

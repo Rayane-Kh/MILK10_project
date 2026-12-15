@@ -1,0 +1,341 @@
+{
+  "config": {
+    "exp_id": "islam_idea2_disagree_pb_01",
+    "seed": 42,
+    "base_models": [
+      "islam_vmf_omake_01",
+      "islam_vmf_dinov3_01",
+      "islam_vmf_dinov2_01",
+      "islam_kde_omake_01",
+      "islam_kde_omake_tuk_01",
+      "islam_kde_joint_01",
+      "islam_wlr_omake_tab_01",
+      "islam_wlr_all_bal_01",
+      "islam_omake_lp_clin_01",
+      "islam_omake_lp_derm_01",
+      "islam_dinov3b_lp_clin_01",
+      "islam_dinov3b_lp_derm_01",
+      "islam_augdef_lp_01",
+      "islam_tab_xgb_01",
+      "islam_zs_omake_clin_01",
+      "islam_zs_omake_derm_01"
+    ],
+    "lam_delta": 20.0,
+    "eta": 0.5,
+    "chain_rule_class": "MAL_OTH",
+    "platt_lam": 2.0,
+    "rare_or_experts": [
+      {
+        "exp_id": "islam_vmf_dinov3_01",
+        "weight": 0.4,
+        "transform": "log"
+      },
+      {
+        "exp_id": "islam_vmf_dinov2_01",
+        "weight": 0.2,
+        "transform": "log"
+      },
+      {
+        "exp_id": "islam_wlr_all_bal_01",
+        "weight": 0.2,
+        "transform": "log"
+      },
+      {
+        "exp_id": "islam_zslse_omake_clin_01",
+        "weight": 0.2,
+        "transform": "logit"
+      }
+    ],
+    "decision_mode": "exact_indep_pb_batch",
+    "disagreement_updates": [
+      {
+        "class": "MAL_OTH",
+        "mode": "relu_shift",
+        "gamma": "auto",
+        "gamma_lam": 5.0,
+        "jsd_pairs": [
+          [
+            "islam_dinov3b_lp_clin_01",
+            "islam_dinov3b_lp_derm_01"
+          ]
+        ],
+        "ood_pairs": [
+          [
+            "islam_kde_dinov3_clin_01",
+            "islam_kde_dinov3_derm_01"
+          ]
+        ],
+        "ood_min_pairs": [
+          [
+            "islam_kde_dinov3_clin_01",
+            "islam_kde_dinov3_derm_01"
+          ]
+        ]
+      },
+      {
+        "class": "BEN_OTH",
+        "mode": "relu_shift",
+        "gamma": "auto",
+        "gamma_lam": 5.0,
+        "jsd_pairs": [
+          [
+            "islam_omake_lp_clin_01",
+            "islam_omake_lp_derm_01"
+          ],
+          [
+            "islam_vmf_dinov3_clin_01",
+            "islam_vmf_dinov3_derm_01"
+          ],
+          [
+            "islam_vmf_omake_clin_01",
+            "islam_vmf_omake_derm_01"
+          ]
+        ],
+        "ood_pairs": [
+          [
+            "islam_kde_joint_clin_01",
+            "islam_kde_joint_derm_01"
+          ]
+        ]
+      }
+    ]
+  },
+  "global_alpha": {
+    "islam_vmf_omake_01": 0.0078,
+    "islam_vmf_dinov3_01": 0.0182,
+    "islam_vmf_dinov2_01": 0.0252,
+    "islam_kde_omake_01": 0.1182,
+    "islam_kde_omake_tuk_01": 0.065,
+    "islam_kde_joint_01": 0.2234,
+    "islam_wlr_omake_tab_01": 0.2301,
+    "islam_wlr_all_bal_01": 0.039,
+    "islam_omake_lp_clin_01": 0.0383,
+    "islam_omake_lp_derm_01": 0.1005,
+    "islam_dinov3b_lp_clin_01": 0.0399,
+    "islam_dinov3b_lp_derm_01": 0.1664,
+    "islam_augdef_lp_01": 0.0724,
+    "islam_tab_xgb_01": 0.0532,
+    "islam_zs_omake_clin_01": 0.0224,
+    "islam_zs_omake_derm_01": 0.0808
+  },
+  "calibration": {
+    "type": "decoupled_chain_rule",
+    "chain_rule_class": "MAL_OTH",
+    "cond_fold_temperatures": [
+      1.0117,
+      1.0247,
+      1.0209,
+      1.0338,
+      1.0128
+    ],
+    "cond_test_temperature": 1.0208,
+    "nll_cal_oof": 0.6447653199802711,
+    "ece_cal_oof": 0.015058767443585004,
+    "nll_after_disagreement_oof": 0.6439130788558202,
+    "ece_after_disagreement_oof": 0.015978741837115267
+  },
+  "disagreement_updates": [
+    {
+      "class": "MAL_OTH",
+      "mode": "relu_shift",
+      "n_signals": 3,
+      "fold_gamma": [
+        0.5386,
+        0.5942,
+        0.6061,
+        0.4662,
+        0.5299
+      ],
+      "test_gamma": 0.625,
+      "fold_c0": [
+        0.38124,
+        0.42751,
+        0.44013,
+        0.32267,
+        0.37181
+      ],
+      "test_c0": 0.45413
+    },
+    {
+      "class": "BEN_OTH",
+      "mode": "relu_shift",
+      "n_signals": 4,
+      "fold_gamma": [
+        0.2962,
+        0.3215,
+        0.2611,
+        0.3917,
+        0.4319
+      ],
+      "test_gamma": 0.357,
+      "fold_c0": [
+        0.22801,
+        0.25478,
+        0.19844,
+        0.31594,
+        0.3693
+      ],
+      "test_c0": 0.28607
+    }
+  ],
+  "decision_rule": {
+    "mode": "exact_indep_pb_batch",
+    "macro_f1_before": 0.5751994805049284,
+    "test_expected_macro_f1": 0.5759,
+    "test_thresholds": {
+      "AKIEC": 0.2557,
+      "BCC": 0.4512,
+      "BEN_OTH": 0.2612,
+      "BKL": 0.2894,
+      "DF": 0.3269,
+      "INF": 0.1821,
+      "MAL_OTH": 0.0203,
+      "MEL": 0.3344,
+      "NV": 0.4039,
+      "SCCKA": 0.3645,
+      "VASC": 0.3582
+    },
+    "fold_summary": [
+      {
+        "ef1_batch": 0.5925,
+        "thresh": [
+          0.2708,
+          0.4528,
+          0.3887,
+          0.2865,
+          0.2356,
+          0.3753,
+          0.0227,
+          0.3429,
+          0.3977,
+          0.3978,
+          0.3702
+        ]
+      },
+      {
+        "ef1_batch": 0.6238,
+        "thresh": [
+          0.3006,
+          0.4477,
+          0.3075,
+          0.2968,
+          0.3933,
+          0.2519,
+          0.0298,
+          0.3301,
+          0.4042,
+          0.3666,
+          0.4441
+        ]
+      },
+      {
+        "ef1_batch": 0.5662,
+        "thresh": [
+          0.2621,
+          0.4469,
+          0.2145,
+          0.2698,
+          0.2916,
+          0.2167,
+          0.0169,
+          0.3325,
+          0.3949,
+          0.3572,
+          0.5642
+        ]
+      },
+      {
+        "ef1_batch": 0.5996,
+        "thresh": [
+          0.2451,
+          0.4482,
+          0.2324,
+          0.2817,
+          0.3283,
+          0.2605,
+          0.0222,
+          0.3173,
+          0.3943,
+          0.3583,
+          0.6216
+        ]
+      },
+      {
+        "ef1_batch": 0.5957,
+        "thresh": [
+          0.2788,
+          0.452,
+          0.2039,
+          0.3014,
+          0.403,
+          0.1893,
+          0.0127,
+          0.3623,
+          0.4161,
+          0.3613,
+          0.4282
+        ]
+      }
+    ],
+    "macro_f1_after": 0.6135135951739197,
+    "auc_invariance_err": 0.0
+  },
+  "cv": {
+    "auc": {
+      "mean": 0.9548768850509743,
+      "std": 0.004573076162014162
+    },
+    "ap": {
+      "mean": 0.6462551936700417,
+      "std": 0.023224096442219056
+    },
+    "macro_f1": {
+      "mean": 0.6135135951739197,
+      "std": 0.034360139161999786
+    }
+  },
+  "official_d05_cv": {
+    "mean": 0.6108912569037728,
+    "std": 0.035650388674832674
+  },
+  "per_class_f1_pooled": {
+    "AKIEC": 0.5394990366088632,
+    "BCC": 0.8948799275033983,
+    "BEN_OTH": 0.4307692307692308,
+    "BKL": 0.5876887340301974,
+    "DF": 0.65,
+    "INF": 0.5121951219512195,
+    "MAL_OTH": 0.18181818181818182,
+    "MEL": 0.6575342465753424,
+    "NV": 0.8120063191153238,
+    "SCCKA": 0.6993710691823899,
+    "VASC": 0.7567567567567568
+  },
+  "per_class_auc_cal": {
+    "AKIEC": 0.9345491461044478,
+    "BCC": 0.9612578342055954,
+    "BEN_OTH": 0.9311811245250231,
+    "BKL": 0.8917987490131778,
+    "DF": 0.97152133580705,
+    "INF": 0.9650250399343782,
+    "MAL_OTH": 0.9401709401709403,
+    "MEL": 0.9576453973305422,
+    "NV": 0.9703135580623317,
+    "SCCKA": 0.9609283297235441,
+    "VASC": 0.9981082917988219
+  },
+  "per_class_ap_cal": {
+    "AKIEC": 0.5485483850558873,
+    "BCC": 0.9479066266856715,
+    "BEN_OTH": 0.40456675347783616,
+    "BKL": 0.6204917631219102,
+    "DF": 0.6436032609631851,
+    "INF": 0.3926914960711525,
+    "MAL_OTH": 0.026690438883859333,
+    "MEL": 0.7395850029567402,
+    "NV": 0.8720581452728143,
+    "SCCKA": 0.7798329499374413,
+    "VASC": 0.8733375683197719
+  },
+  "leakage_checks": "passed: OOF sets == trainval, test sets == test, no overlap, nested folds only, zero-label PB decision"
+}

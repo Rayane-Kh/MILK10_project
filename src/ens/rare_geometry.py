@@ -165,14 +165,16 @@ def run_vmf_lda(cfg, repo_root, tv_ids, te_ids, y, folds):
                 Ua_c = l2norm((Za[ya == c].reshape(-1, W.shape[1])) @ W)
                 vsum = vsum + aug_w * Ua_c.sum(axis=0)
             M_proto[c] = vsum / max(float(np.linalg.norm(vsum)), 1e-12)
-        return (Uva_n @ M_proto.T) * 10.0
+        cos = Uva_n @ M_proto.T
+        return cos * 10.0, cos.max(axis=1)
 
     oof_s = np.zeros((len(y), K), dtype=np.float64)
+    oof_mc = np.zeros(len(y), dtype=np.float64)
     for k in range(5):
-        oof_s[folds == k] = fit_score(folds != k, X_tv[folds == k])
-    test_s = fit_score(np.ones(len(y), dtype=bool), X_te)
+        oof_s[folds == k], oof_mc[folds == k] = fit_score(folds != k, X_tv[folds == k])
+    test_s, test_mc = fit_score(np.ones(len(y), dtype=bool), X_te)
     oof, tst, cal_info = nested_calibrate_scores(oof_s, test_s, y, folds)
-    return oof, tst, {"family": "vmf_lda", "calibration": cal_info}
+    return oof, tst, {"family": "vmf_lda", "calibration": cal_info, "_max_cos": (oof_mc, test_mc)}
 
 
 # ------------------------------ Model 2: vMF-KDE ------------------------------
@@ -214,14 +216,15 @@ def run_vmf_kde(cfg, repo_root, tv_ids, te_ids, y, folds):
                 Ua_c = l2norm((Za[ya == c].reshape(-1, W.shape[1])) @ W)
                 sc_c = np.hstack([sc_c, Uva_n @ Ua_c.T])
             out[:, c] = logsumexp(kappa * sc_c, axis=1) - np.log(sc_c.shape[1])
-        return out
+        return out, sim.max(axis=1)
 
     oof_s = np.zeros((len(y), K), dtype=np.float64)
+    oof_mc = np.zeros(len(y), dtype=np.float64)
     for k in range(5):
-        oof_s[folds == k] = fit_score(folds != k, X_tv[folds == k])
-    test_s = fit_score(np.ones(len(y), dtype=bool), X_te)
+        oof_s[folds == k], oof_mc[folds == k] = fit_score(folds != k, X_tv[folds == k])
+    test_s, test_mc = fit_score(np.ones(len(y), dtype=bool), X_te)
     oof, tst, cal_info = nested_calibrate_scores(oof_s, test_s, y, folds)
-    return oof, tst, {"family": "vmf_kde", "calibration": cal_info}
+    return oof, tst, {"family": "vmf_kde", "calibration": cal_info, "_max_cos": (oof_mc, test_mc)}
 
 
 def run_joint_vmf_kde(cfg, repo_root, tv_ids, te_ids, y, folds):
@@ -262,15 +265,18 @@ def run_joint_vmf_kde(cfg, repo_root, tv_ids, te_ids, y, folds):
             for kap in kappas:
                 acc += (logsumexp(kap * sc_c, axis=1) - np.log(sc_c.shape[1])) / kap
             out[:, c] = (acc / len(kappas)) * 18.0
-        return out
+        return out, S.max(axis=1)
 
     oof_s = np.zeros((len(y), K), dtype=np.float64)
+    oof_mc = np.zeros(len(y), dtype=np.float64)
     for k in range(5):
         va = folds == k
-        oof_s[va] = fit_score(folds != k, [b[va] for b in tv_blocks], tab_tv[va] if tab_tv is not None else None)
-    test_s = fit_score(np.ones(len(y), dtype=bool), te_blocks, tab_te)
+        oof_s[va], oof_mc[va] = fit_score(
+            folds != k, [b[va] for b in tv_blocks], tab_tv[va] if tab_tv is not None else None
+        )
+    test_s, test_mc = fit_score(np.ones(len(y), dtype=bool), te_blocks, tab_te)
     oof, tst, cal_info = nested_calibrate_scores(oof_s, test_s, y, folds)
-    return oof, tst, {"family": "joint_vmf_kde", "calibration": cal_info}
+    return oof, tst, {"family": "joint_vmf_kde", "calibration": cal_info, "_max_cos": (oof_mc, test_mc)}
 
 
 # ------------------------------ Model 3: Whitened Power-Law LR ------------------------------
@@ -431,6 +437,7 @@ def run(config_path: str, repo_root: str = "."):
         raise ValueError(f"Unknown rare_geometry family: {family}")
 
     oof, tst, extra = RUNNERS[family](cfg, repo_root, tv_ids, te_ids, y, folds)
+    max_cos_pair = extra.pop("_max_cos", None)
     scores = cv_scores(y, oof, folds)
     per_class_auc = {CLASSES[c]: float(roc_auc_score(y == c, oof[:, c])) for c in range(K)}
     per_class_ap = {CLASSES[c]: float(average_precision_score(y == c, oof[:, c])) for c in range(K)}
@@ -449,6 +456,15 @@ def run(config_path: str, repo_root: str = "."):
         "leakage_checks": "passed: all whiteners, scalers, augmentations, and calibrators fitted inside training folds only",
     }
     out = write_predictions(repo_root, cfg["exp_id"], tv_ids, oof, te_ids, tst, notes)
+    if max_cos_pair is not None:
+        oof_mc, test_mc = max_cos_pair
+        np.savez(
+            out / "max_cos.npz",
+            oof_ids=np.asarray(tv_ids, dtype=str),
+            oof_max_cos=np.asarray(oof_mc, dtype=np.float32),
+            test_ids=np.asarray(te_ids, dtype=str),
+            test_max_cos=np.asarray(test_mc, dtype=np.float32),
+        )
     print(f"  -> {out}", flush=True)
     return scores
 

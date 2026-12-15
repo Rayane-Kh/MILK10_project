@@ -1,0 +1,9 @@
+# Idea 1: Single-view (derm) whitened vMF-LDA on DINOv2.
+exp_id: islam_vmf_dinov2_derm_01
+seed: 42
+family: vmf_lda
+embeddings:
+- emb_dinov2s_derm
+gamma: 0.3
+alpha: 1.0
+tukey_beta: 1.0

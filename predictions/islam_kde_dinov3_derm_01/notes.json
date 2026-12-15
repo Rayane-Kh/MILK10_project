@@ -1,0 +1,84 @@
+{
+  "config": {
+    "exp_id": "islam_kde_dinov3_derm_01",
+    "seed": 42,
+    "family": "vmf_kde",
+    "embeddings": [
+      "emb_dinov3b_derm"
+    ],
+    "gamma": 0.2,
+    "alpha": 0.8,
+    "kappa": 18.0,
+    "tukey_beta": 1.0
+  },
+  "family": "vmf_kde",
+  "calibration": {
+    "fold_cal": [
+      {
+        "scale": 2.243,
+        "prior_weight": 1.0895
+      },
+      {
+        "scale": 2.1674,
+        "prior_weight": 1.0725
+      },
+      {
+        "scale": 2.2014,
+        "prior_weight": 1.0823
+      },
+      {
+        "scale": 2.2453,
+        "prior_weight": 1.0788
+      },
+      {
+        "scale": 2.2305,
+        "prior_weight": 1.0772
+      }
+    ],
+    "test_cal": {
+      "scale": 2.217,
+      "prior_weight": 1.08
+    }
+  },
+  "cv": {
+    "auc": {
+      "mean": 0.8924473105321058,
+      "std": 0.01810973141632859
+    },
+    "ap": {
+      "mean": 0.4317099235520826,
+      "std": 0.03450734639074543
+    },
+    "macro_f1": {
+      "mean": 0.38457189959028903,
+      "std": 0.04121836321825649
+    }
+  },
+  "per_class_auc": {
+    "AKIEC": 0.8382272522372728,
+    "BCC": 0.9081550445822835,
+    "BEN_OTH": 0.8491393816274957,
+    "BKL": 0.770977018973011,
+    "DF": 0.9061688311688312,
+    "INF": 0.8997269351983768,
+    "MAL_OTH": 0.8762651821862348,
+    "MEL": 0.9185796755116268,
+    "NV": 0.9431218722645218,
+    "SCCKA": 0.9298380997284064,
+    "VASC": 0.9700441776166742
+  },
+  "per_class_ap": {
+    "AKIEC": 0.283381384570017,
+    "BCC": 0.8787222461074047,
+    "BEN_OTH": 0.2189721152883333,
+    "BKL": 0.3058518102450555,
+    "DF": 0.23750939258781062,
+    "INF": 0.10582524146516367,
+    "MAL_OTH": 0.008088915165595928,
+    "MEL": 0.5269142794383391,
+    "NV": 0.7613742959345664,
+    "SCCKA": 0.6278718817025817,
+    "VASC": 0.5881661825313015
+  },
+  "leakage_checks": "passed: all whiteners, scalers, augmentations, and calibrators fitted inside training folds only"
+}
